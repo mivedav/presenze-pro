@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xccheckout
+*.moved-aside
+*.xcresult
+TestResults.xcresult
+
+# Signing / secrets (never commit)
+*.p12
+*.mobileprovision
+*.cer
+AuthKey_*.p8
+.env
+
+# Generated project (regenerate with: xcodegen generate)
+Presenze.xcodeproj/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Misc
+*.ipa
+*.dSYM.zip
+*.dSYM

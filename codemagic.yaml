@@ -1,0 +1,147 @@
+# Codemagic CI/CD per Presenze Pro
+#
+# Workflow disponibili:
+#   - ios-ci:        compila l'app e lancia i test su simulatore (nessuna firma richiesta)
+#   - ios-testflight: archivia, firma e carica su TestFlight (opzionale, da configurare)
+#
+# Per usare Codemagic: https://codemagic.io → Add application → selezionare il repository
+# GitHub → Codemagic rileva automaticamente questo file.
+# Istruzioni dettagliate in CI_SETUP.md.
+
+workflows:
+  ios-ci:
+    name: iOS CI (build + test)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      vars:
+        XCODE_PROJECT: Presenze.xcodeproj
+        XCODE_SCHEME: Presenze
+    triggering:
+      events:
+        - push
+        - pull_request
+      branch_patterns:
+        - pattern: "*"
+          include: true
+          source: true
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          set -e
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          xcodegen --version
+
+      - name: Generate Xcode project
+        script: |
+          set -e
+          xcodegen generate
+          ls -la "$XCODE_PROJECT"
+
+      - name: Build for iOS Simulator
+        script: |
+          set -e
+          xcodebuild build \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build for iOS device (unsigned)
+        script: |
+          set -e
+          xcodebuild build \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Debug \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Run unit tests
+        script: |
+          set -e
+          UDID=$(xcrun simctl list devices available \
+            | grep -E "^[[:space:]]+iPhone" \
+            | head -n 1 \
+            | sed -E 's/.*\(([0-9A-Fa-f-]{36})\).*/\1/')
+
+          if [ -z "$UDID" ]; then
+            echo "Nessun simulatore iPhone disponibile"
+            xcrun simctl list devices available
+            exit 1
+          fi
+
+          echo "Simulatore selezionato: $UDID"
+          xcrun simctl boot "$UDID" || true
+
+          xcodebuild test \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -destination "id=$UDID" \
+            -resultBundlePath TestResults.xcresult \
+            -parallel-testing-enabled NO
+    artifacts:
+      - TestResults.xcresult
+      - /tmp/xcodebuild_logs/*.log
+
+  # ---------------------------------------------------------------------------
+  # OPZIONALE: distribuzione su TestFlight.
+  # Prima di usarlo:
+  #   1. Creare l'app su App Store Connect con bundle id com.presenzepro.app
+  #      (o modificare bundle_identifier qui sotto e in project.yml).
+  #   2. In Codemagic → Teams → Integrations → App Store Connect, aggiungere
+  #      una API key e copiare il nome dell'integrazione qui sotto.
+  #   3. Inserire l'Apple ID numerico dell'app in APP_STORE_APPLE_ID.
+  #   4. Avviare il workflow manualmente o fare push sul branch "release".
+  # ---------------------------------------------------------------------------
+  ios-testflight:
+    name: iOS TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    integrations:
+      app_store_connect: PRESENZE_APP_STORE_CONNECT   # nome integrazione in Codemagic
+    environment:
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.presenzepro.app
+      vars:
+        XCODE_PROJECT: Presenze.xcodeproj
+        XCODE_SCHEME: Presenze
+        APP_STORE_APPLE_ID: 0000000000   # sostituire con l'Apple ID numerico dell'app
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: release
+          include: true
+          source: true
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          set -e
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          xcodegen generate
+
+      - name: Apply code signing profiles
+        script: |
+          set -e
+          xcode-project use-profiles
+
+      - name: Build signed IPA
+        script: |
+          set -e
+          xcode-project build-ipa \
+            --project "$XCODE_PROJECT" \
+            --scheme "$XCODE_SCHEME"
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - build/ios/ipa/*.dSYM.zip
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        expire_build_submitted_for_review: false

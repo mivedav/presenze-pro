@@ -1,0 +1,9 @@
+# Normalizza i fine riga a LF in tutto il repository (coerente tra Windows, macOS e CI)
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.ipa binary
+*.xcresult binary
