@@ -13,9 +13,20 @@ Sono già pronti nel repository:
 
 ---
 
-## 1. Creare il repository GitHub e fare il primo push
+## 1. Repository GitHub
 
-Il repository git locale è già inizializzato con il primo commit sul branch `main`. Serve solo collegarlo a GitHub.
+Il progetto è già pubblicato (repository privato): **<https://github.com/mivedav/presenze-pro>**, branch `main`, remoto `origin` configurato.
+
+Dopo una modifica in locale basta:
+
+```bash
+cd "C:\Users\Mived\Documents\Opencode Project\Presenze"
+git add -A
+git commit -m "Descrizione modifica"
+git push
+```
+
+La sezione che segue è la procedura seguita per la prima pubblicazione, utile se si vuole ricreare il repository da zero.
 
 ### Opzione A — Da terminale con GitHub CLI (più rapido)
 
@@ -27,7 +38,7 @@ cd "C:\Users\Mived\Documents\Opencode Project\Presenze"   # percorso del progett
 gh repo create presenze-pro --private --source=. --remote=origin --push
 ```
 
-Sostituire `--private` con `--public` se si vuole il repository pubblico. Con `gh repo create ... --push` il push avviene subito e la CI parte da sola.
+Sostituire `--private` con `--public` se si vuole il repository pubblico. Con `gh repo create ... --push` il push avviene subito e la CI parte da sola. Se il push viene rifiutato con *refusing to allow an OAuth App to create or update workflow*, aggiungere lo scope `workflow` al token: `gh auth refresh -h github.com -s workflow` e ripetere `git push -u origin main`.
 
 ### Opzione B — Dal sito GitHub
 

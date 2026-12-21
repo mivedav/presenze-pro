@@ -1,5 +1,7 @@
 # Presenze Pro
 
+[![iOS CI](https://github.com/mivedav/presenze-pro/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mivedav/presenze-pro/actions/workflows/ci.yml)
+
 App nativa iOS/iPadOS in **SwiftUI + SwiftData** per la gestione di presenze, abbonamenti, ingressi e corsi di una attività con più sedi (palestre, studi, centri sportivi, coworking, sale corsi).
 
 - Interfaccia completamente in **italiano**, importi in **euro**.

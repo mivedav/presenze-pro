@@ -490,19 +490,31 @@ enum BackupService {
     }
 
     static func clearAll(context: ModelContext) throws {
-        try context.delete(model: Booking.self)
-        try context.delete(model: CheckIn.self)
-        try context.delete(model: Payment.self)
-        try context.delete(model: CourseSession.self)
-        try context.delete(model: Course.self)
-        try context.delete(model: Membership.self)
-        try context.delete(model: MembershipPlan.self)
-        try context.delete(model: Member.self)
-        try context.delete(model: Room.self)
-        try context.delete(model: Location.self)
-        try context.delete(model: Instructor.self)
-        try context.delete(model: StaffUser.self)
-        try context.delete(model: AuditLog.self)
+        // La cancellazione batch (`delete(model:)`) di Core Data non gestisce le
+        // relazioni con inverso obbligatorio (es. CheckIn.member) e fallisce con
+        // "Constraint trigger violation". Eliminiamo quindi i record uno alla
+        // volta, partendo dai figli verso i genitori, così le regole di cascata
+        // vengono applicate correttamente.
+        try deleteAll(Booking.self, context: context)
+        try deleteAll(CheckIn.self, context: context)
+        try deleteAll(Payment.self, context: context)
+        try deleteAll(CourseSession.self, context: context)
+        try deleteAll(Course.self, context: context)
+        try deleteAll(Membership.self, context: context)
+        try deleteAll(MembershipPlan.self, context: context)
+        try deleteAll(Member.self, context: context)
+        try deleteAll(Room.self, context: context)
+        try deleteAll(Location.self, context: context)
+        try deleteAll(Instructor.self, context: context)
+        try deleteAll(StaffUser.self, context: context)
+        try deleteAll(AuditLog.self, context: context)
         try context.save()
+    }
+
+    private static func deleteAll<T: PersistentModel>(_ type: T.Type, context: ModelContext) throws {
+        let items = try context.fetch(FetchDescriptor<T>())
+        for item in items {
+            context.delete(item)
+        }
     }
 }
