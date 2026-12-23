@@ -283,7 +283,7 @@ enum XlsxReader {
         guard parser.parse() else {
             throw XlsxError.invalid("Contenuto Excel non valido.")
         }
-        return delegate.paddedRows()
+        return delegate.rowsSnapshot()
     }
 }
 
@@ -405,12 +405,8 @@ private final class WorksheetDelegate: NSObject, XMLParserDelegate {
         self.sharedStrings = sharedStrings
     }
 
-    func paddedRows() -> [[String]] {
-        let maxColumns = rows.map(\.count).max() ?? 0
-        return rows.map { row in
-            if row.count >= maxColumns { return row }
-            return row + Array(repeating: "", count: maxColumns - row.count)
-        }
+    func rowsSnapshot() -> [[String]] {
+        rows
     }
 
     func parser(
