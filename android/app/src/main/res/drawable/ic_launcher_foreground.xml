@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Tessera / QR stilizzato -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,34h14v14h-14zM60,34h14v14h-14zM34,60h14v14h-14z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M41,37h4v8h-4zM63,41h8v4h-8zM37,63h8v4h-8z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M56,56h6v6h-6zM66,56h8v6h-8zM56,66h8v8h-8zM68,66h6v8h-6z" />
+</vector>

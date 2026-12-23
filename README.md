@@ -1,15 +1,18 @@
 # Presenze Pro
 
 [![iOS CI](https://github.com/mivedav/presenze-pro/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/mivedav/presenze-pro/actions/workflows/ci.yml)
+[![Android CI](https://github.com/mivedav/presenze-pro/actions/workflows/android-ci.yml/badge.svg?branch=main)](https://github.com/mivedav/presenze-pro/actions/workflows/android-ci.yml)
 
-App nativa iOS/iPadOS in **SwiftUI + SwiftData** per la gestione di presenze, abbonamenti, ingressi e corsi di una attività con più sedi (palestre, studi, centri sportivi, coworking, sale corsi).
+App nativa per la gestione di presenze, abbonamenti, ingressi e corsi di una attività con più sedi (palestre, studi, centri sportivi, coworking, sale corsi), disponibile per **iOS/iPadOS** (SwiftUI + SwiftData) e **Android** (Kotlin + Jetpack Compose + Room) con le stesse funzionalità.
 
 - Interfaccia completamente in **italiano**, importi in **euro**.
-- **Solo dati locali** sul dispositivo: nessun server, nessun account, nessun tracciamento.
-- Nessuna dipendenza esterna: solo framework Apple (SwiftUI, SwiftData, Charts, VisionKit, LocalAuthentication, UserNotifications, CoreImage, PDFKit/UIKit).
-- Target **iOS 17+**, universale **iPhone + iPad**.
+- **Solo dati locali** sul dispositivo: nessun server, nessun account, nessun tracciamento. L'app Android non ha nemmeno il permesso `INTERNET`.
+- iOS senza dipendenze esterne (SwiftUI, SwiftData, Charts, VisionKit, LocalAuthentication, UserNotifications, CoreImage, PDFKit/UIKit); Android con AndroidX/Compose/Room/CameraX/ML Kit (scansione QR offline) e ZXing.
+- Target **iOS 17+** universale iPhone + iPad; **Android 8.0+ (API 26+)**, compile/target SDK 36.
+- Backup JSON **compatibile tra iOS e Android** (esporta da un telefono, importa sull'altro).
+- Tessera QR dello studente **condivisibile via WhatsApp** (immagine badge con nome attività, nome iscritto, codice tessera e QR).
 
-> La guida passo passo per trasferire il progetto sul Mac, generare il progetto Xcode e compilarlo è in **[MAC_BUILD.md](MAC_BUILD.md)**.
+> **Guide di compilazione**: iOS → **[MAC_BUILD.md](MAC_BUILD.md)**; Android → **[ANDROID_BUILD.md](ANDROID_BUILD.md)**.
 > Per pubblicare su GitHub e compilare automaticamente in cloud (GitHub Actions o Codemagic) vedi **[CI_SETUP.md](CI_SETUP.md)**.
 
 ---
@@ -93,10 +96,30 @@ App nativa iOS/iPadOS in **SwiftUI + SwiftData** per la gestione di presenze, ab
 Presenze/
 ├── project.yml                  # Configurazione XcodeGen
 ├── MAC_BUILD.md                 # Guida al build su Mac
+├── ANDROID_BUILD.md             # Guida al build Android e installazione APK
 ├── CI_SETUP.md                  # GitHub + GitHub Actions / Codemagic
 ├── codemagic.yaml               # Workflow Codemagic (build, test, TestFlight)
-├── .github/workflows/ci.yml     # Workflow GitHub Actions
+├── .github/workflows/ci.yml     # Workflow GitHub Actions iOS
+├── .github/workflows/android-ci.yml  # Workflow GitHub Actions Android
 ├── README.md
+├── android/                     # App Android nativa (Kotlin + Compose + Room)
+│   ├── settings.gradle.kts
+│   ├── build.gradle.kts
+│   ├── gradle.properties
+│   ├── gradle/libs.versions.toml
+│   └── app/
+│       ├── build.gradle.kts
+│       └── src/
+│           ├── main/java/com/presenzepro/app/
+│           │   ├── MainActivity.kt, PresenzeApp.kt, PresenzeApplication.kt
+│           │   ├── app/         # ViewModel, preferenze, PIN/biometria, QR, condivisione
+│           │   ├── core/        # Formattazione euro/date
+│           │   ├── data/        # Entità Room, DAO, database, flusso dati
+│           │   ├── domain/      # Enum, errori, estensioni di dominio
+│           │   ├── services/    # Check-in, abbonamenti, corsi, report, PDF, backup, notifiche
+│           │   └── ui/          # Tema, componenti Compose, schermate
+│           ├── main/res/        # Icone, temi, FileProvider
+│           └── test/java/       # Test JUnit/Robolectric (32 test)
 ├── Presenze/
 │   ├── App/
 │   │   ├── PresenzeApp.swift    # Entry point, ModelContainer SwiftData
@@ -182,9 +205,21 @@ Per ripartire da zero: **Altro → Impostazioni → Azzera tutti i dati**.
 
 ---
 
+## App Android
+
+La cartella `android/` contiene l'app nativa Android con parità funzionale rispetto all'iOS:
+
+- **Stack**: Kotlin, Jetpack Compose (Material 3), Room, CameraX + ML Kit barcode scanning (offline), ZXing, WorkManager, BiometricPrompt, PDF `PdfDocument`.
+- **Sicurezza**: nessun permesso `INTERNET`; PIN salvato come hash cifrato con Android Keystore; blocco con PIN o impronta/volto; backup JSON compatibile con iOS.
+- **QR e WhatsApp**: dalla scheda dell'iscritto si genera la tessera QR (badge PNG) e la si invia via WhatsApp con didascalia pronta, oppure la si salva in galleria. In reception l'operatore la scansiona da **Check-in → scanner QR**.
+- **Installazione**: nessun Play Store, si installa l'APK di debug direttamente sul proprio telefono. Istruzioni complete in **[ANDROID_BUILD.md](ANDROID_BUILD.md)**.
+
+---
+
 ## Compilazione in cloud (GitHub Actions / Codemagic)
 
-- **GitHub Actions**: `.github/workflows/ci.yml` genera il progetto con XcodeGen, compila per simulatore e dispositivo (senza firma) ed esegue i test su un runner macOS. Nessun segreto richiesto.
+- **GitHub Actions (iOS)**: `.github/workflows/ci.yml` genera il progetto con XcodeGen, compila per simulatore e dispositivo (senza firma) ed esegue i test su un runner macOS. Nessun segreto richiesto.
+- **GitHub Actions (Android)**: `.github/workflows/android-ci.yml` esegue i test unitari, compila l'APK di debug e lo pubblica come artifact `presenze-pro-android-debug` su un runner Ubuntu. Nessun segreto richiesto.
 - **Codemagic**: `codemagic.yaml` contiene il workflow `ios-ci` (build + test) e il workflow opzionale `ios-testflight` per firmare e pubblicare su TestFlight.
 
 Istruzioni complete, comandi per il primo push e configurazione della firma: **[CI_SETUP.md](CI_SETUP.md)**.
@@ -192,6 +227,23 @@ Istruzioni complete, comandi per il primo push e configurazione della firma: **[
 ---
 
 ## Test
+
+### Android
+
+I test unitari Android (JUnit 4 + Robolectric, database Room in memoria) replicano gli stessi 32 casi dell'app iOS:
+
+```powershell
+cd android
+.\gradlew.bat :app:testDebugUnitTest --console=plain
+```
+
+- `CheckInServiceTests` (8): scalatura crediti, piani a tempo, blocco duplicati, assenza abbonamento, crediti esauriti, sede errata, ingresso ospite, filtri ingressi di oggi.
+- `SubscriptionServiceTests` (9): vendita, scadenze, giorni di grazia, avvisi di scadenza, sospensione/riattivazione con proroga, annullamento, scelta miglior abbonamento.
+- `SchedulingServiceTests` (8): generazione lezioni, conflitti sala/istruttore, capienza e lista d'attesa con promozione, sovrapposizione iscritto, presenze/assenze, lezione annullata.
+- `ReportingServiceTests` (5): filtri, totali, ticket medio, ripartizione per metodo e sede, andamento giornaliero, conteggio ingressi, occupazione.
+- `BackupServiceTests` (2): round-trip esporta/importa e rifiuto di file non validi senza toccare i dati esistenti.
+
+### iOS
 
 I test unitari usano uno store SwiftData in memoria e coprono:
 

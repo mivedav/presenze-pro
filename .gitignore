@@ -29,3 +29,19 @@ Presenze.xcodeproj/
 *.ipa
 *.dSYM.zip
 *.dSYM
+
+# Android / Gradle
+android/.gradle/
+android/build/
+android/app/build/
+android/.kotlin/
+android/local.properties
+android/.idea/
+android/*.iml
+android/app/*.iml
+*.apk
+*.aab
+
+# File temporanei / artifact scaricati
+presenze-pro_1_artifacts.zip
+*.log

@@ -6,7 +6,8 @@ Sono già pronti nel repository:
 
 | File | A cosa serve |
 |---|---|
-| `.github/workflows/ci.yml` | GitHub Actions: genera il progetto, compila per simulatore e dispositivo (senza firma), esegue i test |
+| `.github/workflows/ci.yml` | GitHub Actions **iOS**: genera il progetto, compila per simulatore e dispositivo (senza firma), esegue i test |
+| `.github/workflows/android-ci.yml` | GitHub Actions **Android**: esegue i test JUnit/Robolectric, compila l'APK di debug e lo carica come artifact |
 | `codemagic.yaml` | Codemagic: workflow `ios-ci` (build + test) e `ios-testflight` (firma + upload TestFlight, opzionale) |
 
 > Il progetto non include `.xcodeproj`: viene rigenerato in CI con `xcodegen generate` da `project.yml`. È normale e voluto.
@@ -94,6 +95,17 @@ Non servono né certificati né segreti.
   `![iOS CI](https://github.com/TUO-USERNAME/presenze-pro/actions/workflows/ci.yml/badge.svg)`.
 - **Build fallita?** Aprire il log dello step rosso: contiene l'output completo di `xcodebuild` (`error:` con file e riga). Gli stessi errori si ottengono in locale su Mac con `MAC_BUILD.md`.
 
+### Workflow Android CI (APK + test)
+
+Ad ogni push che modifica `android/` (o il workflow stesso) parte anche **Android CI** su un runner `ubuntu-latest`:
+
+1. installa **JDK 21** (Temurin) e i componenti **Android SDK 36** / Build-Tools 36;
+2. esegue i **32 test unitari** (`./gradlew :app:testDebugUnitTest`, JUnit + Robolectric con Room in memoria);
+3. compila l'**APK di debug** (`./gradlew :app:assembleDebug`);
+4. carica gli artifact **`presenze-pro-android-debug`** (contiene `app-debug.apk`) e `android-test-reports`.
+
+Per installare l'APK sul proprio telefono: scaricare l'artifact dall'ultima esecuzione verde di **Actions → Android CI**, scompattarlo e aprire `app-debug.apk` sul telefono (consentendo l'installazione da app sconosciute). Istruzioni dettagliate in **[ANDROID_BUILD.md](ANDROID_BUILD.md)**. Non serve alcun segreto né account Play Store.
+
 ### Vuoi anche l'IPA con GitHub Actions?
 
 Per firmare e caricare su TestFlight da GitHub Actions servono un certificato di distribuzione, un profilo di provisioning e una chiave API App Store Connect salvati come **GitHub Secrets**, più un export `ExportOptions.plist`. È possibile farlo con `fastlane` o action dedicate, ma richiede più configurazione. Per la distribuzione consigliamo **Codemagic** (sezione successiva), che gestisce la firma automaticamente.
@@ -150,6 +162,9 @@ git push -u origin release
 | Compilare e testare con log mobile-friendly | Codemagic | Add application → workflow `ios-ci` |
 | Pubblicare su TestFlight | Codemagic | Integrazione App Store Connect + workflow `ios-testflight` |
 | Compilare in locale sul Mac | Xcode | Seguire `MAC_BUILD.md` |
+| Compilare e testare Android ad ogni push | GitHub Actions | Push su `main` → Actions → Android CI |
+| Installare l'app Android sul telefono | Artifact Android CI | Scaricare `presenze-pro-android-debug` e aprire `app-debug.apk` (vedi `ANDROID_BUILD.md`) |
+| Compilare Android in locale | Android Studio o Gradle | Aprire `android/` o seguire `ANDROID_BUILD.md` |
 
 ---
 

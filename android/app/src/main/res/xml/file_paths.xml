@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="shared_cache" path="shared/" />
+    <cache-path name="qr_cache" path="qr/" />
+    <files-path name="files" path="." />
+    <external-files-path name="external_files" path="." />
+</paths>
