@@ -711,13 +711,6 @@ enum ZipArchive {
 
     private static func inflateRaw(_ data: Data, expectedSize: Int, limit: Int) throws -> Data {
         if data.isEmpty { return Data() }
-        var stream = compression_stream()
-        let initStatus = compression_stream_init(&stream, COMPRESSION_STREAM_DECODE, COMPRESSION_ZLIB)
-        guard initStatus == COMPRESSION_STATUS_OK else {
-            throw XlsxError.invalid("Contenuto Excel non valido.")
-        }
-        defer { compression_stream_destroy(&stream) }
-
         let bufferSize = 64 * 1024
         let destination = UnsafeMutablePointer<UInt8>.allocate(capacity: bufferSize)
         defer { destination.deallocate() }
@@ -732,6 +725,19 @@ enum ZipArchive {
                 failed = true
                 return
             }
+            var stream = compression_stream(
+                dst_ptr: destination,
+                dst_size: 0,
+                src_ptr: sourceBase,
+                src_size: 0,
+                state: nil
+            )
+            let initStatus = compression_stream_init(&stream, COMPRESSION_STREAM_DECODE, COMPRESSION_ZLIB)
+            guard initStatus == COMPRESSION_STATUS_OK else {
+                failed = true
+                return
+            }
+            defer { compression_stream_destroy(&stream) }
             stream.src_ptr = sourceBase
             stream.src_size = data.count
             while true {
