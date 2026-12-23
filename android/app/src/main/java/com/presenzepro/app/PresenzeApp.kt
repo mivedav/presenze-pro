@@ -234,6 +234,7 @@ private fun MainTabs(
                     MainTab.members -> MembersScreen(
                         vm = vm,
                         data = data,
+                        settings = settings,
                         onOpenMember = { push(Screen.MemberDetail(it)) },
                         onNewMember = { showNewMember = true }
                     )

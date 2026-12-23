@@ -2,6 +2,8 @@
 
 package com.presenzepro.app.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,6 +38,7 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Pause
@@ -107,6 +110,7 @@ import com.presenzepro.app.domain.timeRange
 import com.presenzepro.app.domain.title
 import com.presenzepro.app.services.AuditService
 import com.presenzepro.app.services.CheckInService
+import com.presenzepro.app.services.MemberExcelService
 import com.presenzepro.app.services.PdfService
 import com.presenzepro.app.services.ReceiptService
 import com.presenzepro.app.services.SchedulingService
@@ -122,6 +126,7 @@ import com.presenzepro.app.ui.components.EmptyState
 import com.presenzepro.app.ui.components.FieldLabel
 import com.presenzepro.app.ui.components.FullScreenDialog
 import com.presenzepro.app.ui.components.InfoRow
+import com.presenzepro.app.ui.components.MessageDialog
 import com.presenzepro.app.ui.components.PrimaryButton
 import com.presenzepro.app.ui.components.ScreenScaffold
 import com.presenzepro.app.ui.components.SearchField
@@ -143,11 +148,74 @@ private enum class MemberFilter(val title: String) {
 fun MembersScreen(
     vm: PresenzeViewModel,
     data: AppData,
+    settings: com.presenzepro.app.app.AppSettings,
     onOpenMember: (String) -> Unit,
     onNewMember: () -> Unit
 ) {
+    val context = LocalContext.current
     var search by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf(MemberFilter.all) }
+    var pendingImportBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var errorTitle by remember { mutableStateOf("Operazione non riuscita") }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var infoMessage by remember { mutableStateOf<String?>(null) }
+
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            vm.launch(
+                block = {
+                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    if (bytes == null) {
+                        errorTitle = "Importazione non riuscita"
+                        errorMessage = "Impossibile leggere il file selezionato."
+                    } else {
+                        pendingImportBytes = bytes
+                    }
+                },
+                onError = {
+                    errorTitle = "Importazione non riuscita"
+                    errorMessage = "Impossibile leggere il file selezionato: $it"
+                }
+            )
+        }
+    }
+
+    fun exportMembers() {
+        vm.launch(
+            block = {
+                val bytes = MemberExcelService.export(vm.dao)
+                val name = "iscritti-${now().shortDate().replace("/", "-")}.xlsx"
+                val uri = ShareManager.writeSharedFile(context, name, bytes)
+                ShareManager.shareFile(
+                    context,
+                    uri,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    "Esporta iscritti Excel"
+                )
+                vm.toast.show("File Excel iscritti pronto per la condivisione")
+            },
+            onError = {
+                errorTitle = "Esportazione non riuscita"
+                errorMessage = "Impossibile esportare gli iscritti: $it"
+            }
+        )
+    }
+
+    fun confirmImport() {
+        val bytes = pendingImportBytes ?: return
+        pendingImportBytes = null
+        vm.launch(
+            block = {
+                val result = MemberExcelService.import(vm.dao, bytes, actor = settings.operatorName)
+                vm.rescheduleNotifications()
+                infoMessage = result.summary
+            },
+            onError = {
+                errorTitle = "Importazione non riuscita"
+                errorMessage = it
+            }
+        )
+    }
 
     val query = search.trimmed.lowercase()
     val filtered = data.members.filter { member ->
@@ -169,6 +237,19 @@ fun MembersScreen(
     ScreenScaffold(
         title = "Iscritti",
         actions = {
+            IconButton(onClick = { exportMembers() }) {
+                Icon(Icons.Default.Share, contentDescription = "Esporta iscritti Excel")
+            }
+            IconButton(onClick = {
+                importLauncher.launch(
+                    arrayOf(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        "application/vnd.ms-excel"
+                    )
+                )
+            }) {
+                Icon(Icons.Default.FileUpload, contentDescription = "Importa iscritti Excel")
+            }
             IconButton(onClick = onNewMember) {
                 Icon(Icons.Default.Add, contentDescription = "Nuovo iscritto")
             }
@@ -212,6 +293,30 @@ fun MembersScreen(
                 }
             }
         }
+    }
+
+    pendingImportBytes?.let {
+        ConfirmDialog(
+            title = "Importare gli iscritti?",
+            message = "Il file Excel verrà letto dal foglio \"Iscritti\". Gli iscritti già presenti (stesso codice tessera, codice fiscale o email) saranno aggiornati; gli altri saranno aggiunti. Gli abbonamenti attivi indicati verranno creati o aggiornati. Se una riga non è valida, l'importazione non modifica nulla.",
+            confirmText = "Importa",
+            onConfirm = { confirmImport() },
+            onDismiss = { pendingImportBytes = null }
+        )
+    }
+    errorMessage?.let { message ->
+        MessageDialog(
+            title = errorTitle,
+            message = message,
+            onDismiss = { errorMessage = null }
+        )
+    }
+    infoMessage?.let { message ->
+        MessageDialog(
+            title = "Importazione completata",
+            message = message,
+            onDismiss = { infoMessage = null }
+        )
     }
 }
 

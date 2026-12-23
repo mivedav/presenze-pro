@@ -9,6 +9,8 @@ struct CoursesView: View {
     @State private var showNewCourse = false
     @State private var courseToEdit: Course?
     @State private var courseToDelete: Course?
+    @State private var shareURL: URL?
+    @State private var exportError: String?
 
     var body: some View {
         List {
@@ -46,12 +48,23 @@ struct CoursesView: View {
         .background(AppTheme.background)
         .navigationTitle("Corsi")
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Menu {
+                    ForEach(CourseExportGroup.allCases) { group in
+                        Button("Excel per \(group.label.lowercased())") {
+                            exportCourses(group)
+                        }
+                    }
+                } label: {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                .accessibilityLabel("Esporta corsi Excel")
                 Button {
                     showNewCourse = true
                 } label: {
                     Image(systemName: "plus")
                 }
+                .accessibilityLabel("Nuovo corso")
             }
         }
         .sheet(isPresented: $showNewCourse) {
@@ -61,6 +74,22 @@ struct CoursesView: View {
         .sheet(item: $courseToEdit) { course in
             CourseFormView(course: course)
                 .environmentObject(app)
+        }
+        .sheet(isPresented: Binding(
+            get: { shareURL != nil },
+            set: { if !$0 { shareURL = nil } }
+        )) {
+            if let shareURL {
+                ActivityView(items: [shareURL])
+            }
+        }
+        .alert("Esportazione non riuscita", isPresented: Binding(
+            get: { exportError != nil },
+            set: { if !$0 { exportError = nil } }
+        )) {
+            Button("OK", role: .cancel) { exportError = nil }
+        } message: {
+            Text(exportError ?? "")
         }
         .confirmationDialog(
             "Eliminare il corso?",
@@ -92,6 +121,25 @@ struct CoursesView: View {
             app.showToast("\(count) nuove lezioni generate")
         } else {
             app.showToast("Nessuna nuova lezione da generare", style: .info)
+        }
+    }
+
+    private func exportCourses(_ group: CourseExportGroup) {
+        do {
+            let data = try CourseExcelService.export(context: context, groupBy: group)
+            let dateText = Date.now.shortDate.replacingOccurrences(of: "/", with: "-")
+            guard let url = ReceiptService.temporaryFile(
+                data: data,
+                name: "corsi-per-\(group.fileSlug)-\(dateText)",
+                ext: "xlsx"
+            ) else {
+                exportError = "Impossibile creare il file Excel."
+                return
+            }
+            shareURL = url
+            app.showToast("File Excel corsi pronto per la condivisione")
+        } catch {
+            exportError = "Impossibile esportare i corsi: \(error.localizedDescription)"
         }
     }
 }

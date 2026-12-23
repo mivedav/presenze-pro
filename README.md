@@ -10,6 +10,7 @@ App nativa per la gestione di presenze, abbonamenti, ingressi e corsi di una att
 - iOS senza dipendenze esterne (SwiftUI, SwiftData, Charts, VisionKit, LocalAuthentication, UserNotifications, CoreImage, PDFKit/UIKit); Android con AndroidX/Compose/Room/CameraX/ML Kit (scansione QR offline) e ZXing.
 - Target **iOS 17+** universale iPhone + iPad; **Android 8.0+ (API 26+)**, compile/target SDK 36.
 - Backup JSON **compatibile tra iOS e Android** (esporta da un telefono, importa sull'altro).
+- **Excel (.xlsx)**: esportazione e importazione dell'elenco iscritti con tutti i dettagli (abbonamenti attivi, scadenze, accessi, pagamenti) ed esportazione dei corsi **per sede, per disciplina e per istruttore**.
 - Tessera QR dello studente **condivisibile via WhatsApp** (immagine badge con nome attività, nome iscritto, codice tessera e QR).
 
 > **Manuale utente (tutti gli utenti)**: **[MANUALE_UTENTE.pdf](MANUALE_UTENTE.pdf)** — guida stampabile in A4 con esempi pratici per titolare, reception, istruttori e studenti.
@@ -44,6 +45,8 @@ App nativa per la gestione di presenze, abbonamenti, ingressi e corsi di una att
 - Filtri: tutti, attivi, in scadenza, senza abbonamento.
 - Scheda iscritto con abbonamenti, ultimi ingressi, pagamenti (con esportazione ricevuta PDF), prenotazioni corsi.
 - Azioni: check-in, vendita/rinnovo abbonamento, ingresso singolo, sospensione/riattivazione, annullamento, modifica, eliminazione.
+- **Esporta iscritti in Excel**: foglio `Iscritti` con anagrafica, contatti, sedi abilitate, consensi, stato, abbonamento attivo (piano, tipo, crediti residui/inclusi, inizio, scadenza, giorni residui, prezzo), abbonamenti attivi/totali, accessi totali e ultimi 30 giorni, ultimo accesso e totale pagato; più i fogli `Abbonamenti`, `Accessi` e `Pagamenti`.
+- **Importa iscritti da Excel**: legge il foglio `Iscritti`, aggiorna gli iscritti esistenti (stesso codice tessera, codice fiscale o email), aggiunge i nuovi, crea automaticamente i piani mancanti e gli abbonamenti attivi indicati. Tutte le righe vengono validate prima di scrivere: se una riga non è valida l'importazione non modifica nulla ed elenca gli errori. L'operazione viene registrata nel registro attività.
 
 ### Abbonamenti e listino
 - Piani **a ingressi** (crediti + validità opzionale) e **a tempo** (durata in giorni).
@@ -60,6 +63,7 @@ App nativa per la gestione di presenze, abbonamenti, ingressi e corsi di una att
 - Controllo conflitti in tempo reale: sovrapposizione sala, sovrapposizione istruttore, sovrapposizione iscritto.
 - Prenotazioni con **lista d'attesa** automatica quando la lezione è completa e promozione del primo in attesa in caso di annullamento.
 - Segna presente / assente, annulla lezione.
+- **Esporta corsi in Excel** raggruppati **per sede**, **per disciplina** o **per istruttore**: foglio `Corsi` (sede, disciplina, istruttore e contatti, sala, giorno, orario, durata, capienza, stato, prossima lezione, lezioni future, prenotati, lista d'attesa, posti disponibili totali, occupazione media) e foglio `Riepilogo` con i totali per gruppo.
 - Anagrafica istruttori con sedi di attività.
 
 ### Report e incassi
@@ -122,7 +126,7 @@ Presenze/
 │           │   ├── services/    # Check-in, abbonamenti, corsi, report, PDF, backup, notifiche
 │           │   └── ui/          # Tema, componenti Compose, schermate
 │           ├── main/res/        # Icone, temi, FileProvider
-│           └── test/java/       # Test JUnit/Robolectric (32 test)
+│           └── test/java/       # Test JUnit/Robolectric (46 test)
 ├── Presenze/
 │   ├── App/
 │   │   ├── PresenzeApp.swift    # Entry point, ModelContainer SwiftData
@@ -147,6 +151,9 @@ Presenze/
 │   │   ├── SchedulingService.swift
 │   │   ├── ReportingService.swift
 │   │   ├── ReceiptService.swift # Ricevute PDF, report PDF, CSV
+│   │   ├── XlsxArchive.swift    # Lettura/scrittura file Excel (.xlsx) senza librerie esterne
+│   │   ├── MemberExcelService.swift # Export/import Excel iscritti con abbonamenti, accessi e pagamenti
+│   │   ├── CourseExcelService.swift # Export Excel corsi per sede, disciplina o istruttore
 │   │   ├── QRService.swift
 │   │   ├── NotificationService.swift
 │   │   ├── BackupService.swift
@@ -202,7 +209,7 @@ Per ripartire da zero: **Altro → Impostazioni → Azzera tutti i dati**.
 - Il PIN non è mai salvato in chiaro: viene memorizzato solo l'hash SHA-256 nel **Portachiavi** (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`).
 - Non vengono effettuate richieste di rete.
 - Il backup JSON include l'intero database (esclusi PIN e preferenze locali) e può essere esportato/importato da **Impostazioni → Backup e dati**.
-- Le ricevute e i report PDF sono generati localmente e condivisi tramite il foglio di condivisione di iOS.
+- Le ricevute, i report PDF e i file Excel sono generati localmente e condivisi tramite il foglio di condivisione del dispositivo; nessun dato viene inviato in rete.
 
 > **Nota fiscale**: le ricevute generate sono documenti interni di cortesia ("Ricevuta interna non valida ai fini fiscali"). Per la normativa fiscale italiana (corrispettivi elettronici, fatturazione) utilizzare i canali previsti.
 
@@ -233,7 +240,7 @@ Istruzioni complete, comandi per il primo push e configurazione della firma: **[
 
 ### Android
 
-I test unitari Android (JUnit 4 + Robolectric, database Room in memoria) replicano gli stessi 32 casi dell'app iOS:
+I test unitari Android (JUnit 4 + Robolectric, database Room in memoria) replicano gli stessi 46 casi dell'app iOS:
 
 ```powershell
 cd android
@@ -245,6 +252,9 @@ cd android
 - `SchedulingServiceTests` (8): generazione lezioni, conflitti sala/istruttore, capienza e lista d'attesa con promozione, sovrapposizione iscritto, presenze/assenze, lezione annullata.
 - `ReportingServiceTests` (5): filtri, totali, ticket medio, ripartizione per metodo e sede, andamento giornaliero, conteggio ingressi, occupazione.
 - `BackupServiceTests` (2): round-trip esporta/importa e rifiuto di file non validi senza toccare i dati esistenti.
+- `XlsxArchiveTests` (4): scrittura/lettura tabelle, valori vuoti e caratteri speciali, sharedStrings e tipi Excel, errori in italiano su file non validi.
+- `MemberExcelServiceTests` (8): export completo con tutti i fogli e dettagli, import con creazione di iscritto/piano/abbonamento e audit, aggiornamento idempotente, round-trip senza duplicati, ricerca per codice fiscale/email, atomicità su righe non valide, duplicati e intestazioni mancanti.
+- `CourseExcelServiceTests` (2): export per sede con statistiche e riepilogo, export per disciplina e per istruttore.
 
 ### iOS
 
@@ -255,6 +265,9 @@ I test unitari usano uno store SwiftData in memoria e coprono:
 - `SchedulingServiceTests`: generazione lezioni, conflitti sala/istruttore, capienza e lista d'attesa con promozione, sovrapposizione iscritto, presenze/assenze.
 - `ReportingServiceTests`: filtri, totali, ticket medio, ripartizione per metodo e sede, andamento giornaliero, conteggio ingressi, occupazione.
 - `BackupServiceTests`: round-trip esporta/importa e rifiuto di file non validi.
+- `XlsxArchiveTests`: scrittura/lettura tabelle, sharedStrings e tipi Excel, errori in italiano su file non validi.
+- `MemberExcelServiceTests`: export completo, import con piani/abbonamenti, aggiornamento idempotente, round-trip, atomicità e validazione.
+- `CourseExcelServiceTests`: export corsi per sede, disciplina e istruttore con riepilogo.
 
 Esecuzione da terminale (dopo `xcodegen generate`):
 

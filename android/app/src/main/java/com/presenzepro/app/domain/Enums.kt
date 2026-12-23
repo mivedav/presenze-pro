@@ -72,4 +72,5 @@ object AuditActions {
     const val BACKUP_IMPORT = "Ripristino backup"
     const val BACKUP_EXPORT = "Esportazione backup"
     const val CLEAR_DATA = "Azzeramento dati"
+    const val EXCEL_IMPORT = "Importazione Excel"
 }

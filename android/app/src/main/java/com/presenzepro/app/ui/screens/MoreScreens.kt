@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,6 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,7 +64,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.presenzepro.app.app.AppSettings
 import com.presenzepro.app.app.PresenzeViewModel
+import com.presenzepro.app.app.ShareManager
 import com.presenzepro.app.core.now
+import com.presenzepro.app.core.shortDate
 import com.presenzepro.app.core.startOfDay
 import com.presenzepro.app.core.trimmed
 import com.presenzepro.app.core.weekdayName
@@ -74,6 +78,8 @@ import com.presenzepro.app.domain.fullName
 import com.presenzepro.app.domain.initials
 import com.presenzepro.app.domain.scheduleDescription
 import com.presenzepro.app.domain.upcomingSessions
+import com.presenzepro.app.services.CourseExcelService
+import com.presenzepro.app.services.CourseExportGroup
 import com.presenzepro.app.services.SchedulingService
 import com.presenzepro.app.ui.components.AppCard
 import com.presenzepro.app.ui.components.Avatar
@@ -83,6 +89,7 @@ import com.presenzepro.app.ui.components.DropdownField
 import com.presenzepro.app.ui.components.EmptyState
 import com.presenzepro.app.ui.components.FieldLabel
 import com.presenzepro.app.ui.components.FullScreenDialog
+import com.presenzepro.app.ui.components.MessageDialog
 import com.presenzepro.app.ui.components.NavRow
 import com.presenzepro.app.ui.components.ScreenScaffold
 import com.presenzepro.app.ui.components.SectionTitle
@@ -177,10 +184,34 @@ fun CoursesScreen(
     settings: AppSettings,
     onBack: () -> Unit
 ) {
+    val context = LocalContext.current
     var showNew by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<CourseEntity?>(null) }
     var deleting by remember { mutableStateOf<CourseEntity?>(null) }
     var menuCourseId by remember { mutableStateOf<String?>(null) }
+    var showExportMenu by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    fun exportCourses(groupBy: CourseExportGroup) {
+        showExportMenu = false
+        vm.launch(
+            block = {
+                val bytes = CourseExcelService.export(vm.dao, groupBy)
+                val name = "corsi-per-${groupBy.fileSlug}-${now().shortDate().replace("/", "-")}.xlsx"
+                val uri = ShareManager.writeSharedFile(context, name, bytes)
+                ShareManager.shareFile(
+                    context,
+                    uri,
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    "Esporta corsi Excel"
+                )
+                vm.toast.show("File Excel corsi pronto per la condivisione")
+            },
+            onError = {
+                errorMessage = "Impossibile esportare i corsi: $it"
+            }
+        )
+    }
 
     val courses = data.courses.sortedBy { it.name.lowercase() }
 
@@ -188,6 +219,19 @@ fun CoursesScreen(
         title = "Corsi",
         onBack = onBack,
         actions = {
+            Box {
+                IconButton(onClick = { showExportMenu = true }) {
+                    Icon(Icons.Default.Share, contentDescription = "Esporta corsi Excel")
+                }
+                DropdownMenu(expanded = showExportMenu, onDismissRequest = { showExportMenu = false }) {
+                    CourseExportGroup.entries.forEach { group ->
+                        DropdownMenuItem(
+                            text = { Text("Excel per ${group.label.lowercase()}") },
+                            onClick = { exportCourses(group) }
+                        )
+                    }
+                }
+            }
             IconButton(onClick = { showNew = true }) {
                 Icon(Icons.Default.Add, contentDescription = "Nuovo corso")
             }
@@ -255,6 +299,13 @@ fun CoursesScreen(
                 deleting = null
             },
             onDismiss = { deleting = null }
+        )
+    }
+    errorMessage?.let { message ->
+        MessageDialog(
+            title = "Esportazione non riuscita",
+            message = message,
+            onDismiss = { errorMessage = null }
         )
     }
 }
