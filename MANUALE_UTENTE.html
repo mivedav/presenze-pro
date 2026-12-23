@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Presenze Pro — Manuale d'uso</title>
+<style>
+  :root {
+    --brand: #0F5C57;
+    --brand-dark: #0A383D;
+    --accent: #1FB8A3;
+    --ink: #14212b;
+    --muted: #5b6b78;
+    --line: #d7e3e0;
+    --soft: #f1f7f5;
+    --soft-2: #e8f2ef;
+    --example: #0e6f82;
+    --example-bg: #ecf8fa;
+    --warn: #9a4a07;
+    --warn-bg: #fff7ed;
+    --tip: #166534;
+    --tip-bg: #f0fdf4;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+  }
+
+  @page { size: A4; }
+
+  * { box-sizing: border-box; }
+
+  html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    font-size: 10.2pt;
+    line-height: 1.48;
+    color: var(--ink);
+  }
+
+  /* ------------------------------------------------------------------ cover */
+  .cover {
+    min-height: 247mm;
+    border-radius: 9mm;
+    background: linear-gradient(150deg, #0F5C57 0%, #0A383D 72%, #072a2e 100%);
+    color: #ffffff;
+    padding: 22mm 18mm 18mm 18mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    break-after: page;
+  }
+  .cover-top { display: flex; align-items: center; gap: 4mm; }
+  .cover-logo {
+    width: 17mm; height: 17mm; border-radius: 5mm;
+    background: rgba(255,255,255,0.14);
+    border: 0.6mm solid rgba(255,255,255,0.55);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 15pt; letter-spacing: 0.5pt;
+  }
+  .cover-brand { font-size: 15pt; font-weight: 700; letter-spacing: 0.4pt; }
+  .cover-brand small { display: block; font-size: 8.5pt; font-weight: 400; opacity: 0.82; letter-spacing: 0.7pt; text-transform: uppercase; margin-top: 1mm; }
+  .cover-main { margin-top: 22mm; }
+  .cover-kicker { font-size: 9.5pt; letter-spacing: 2.4pt; text-transform: uppercase; color: #9ee6d9; font-weight: 700; }
+  .cover h1 { font-size: 38pt; line-height: 1.04; margin: 4mm 0 4mm 0; letter-spacing: -0.6pt; }
+  .cover-lead { font-size: 13pt; line-height: 1.45; max-width: 138mm; color: #d8f3ee; }
+  .cover-pills { display: flex; flex-wrap: wrap; gap: 2.5mm; margin-top: 10mm; }
+  .cover-pill {
+    font-size: 8.8pt; font-weight: 600; padding: 1.7mm 3.6mm; border-radius: 10mm;
+    background: rgba(255,255,255,0.12); border: 0.3mm solid rgba(255,255,255,0.3);
+  }
+  .cover-foot { font-size: 8.8pt; color: #b9ded8; display: flex; justify-content: space-between; gap: 8mm; border-top: 0.3mm solid rgba(255,255,255,0.25); padding-top: 4mm; }
+
+  /* ------------------------------------------------------------------ base */
+  .chapter { break-before: page; }
+  .chapter:first-of-type { break-before: auto; }
+
+  h1.chapter-title {
+    font-size: 21pt; line-height: 1.15; color: var(--brand-dark);
+    margin: 0 0 4mm 0; padding-bottom: 2.6mm;
+    border-bottom: 0.8mm solid var(--brand);
+    display: flex; align-items: baseline; gap: 3.5mm;
+  }
+  h1.chapter-title .num {
+    font-size: 10pt; font-weight: 800; letter-spacing: 0.8pt;
+    background: var(--brand); color: #fff; border-radius: 2mm;
+    padding: 1mm 2.4mm; white-space: nowrap;
+  }
+  h2 { font-size: 13.2pt; color: var(--brand); margin: 6mm 0 1.8mm 0; line-height: 1.25; break-after: avoid; }
+  h3 { font-size: 10.8pt; color: var(--brand-dark); margin: 4mm 0 1.2mm 0; break-after: avoid; }
+  p { margin: 0 0 2.4mm 0; orphans: 2; widows: 2; }
+  ul, ol { margin: 0 0 2.8mm 0; padding-left: 5.2mm; }
+  li { margin-bottom: 1.2mm; orphans: 2; widows: 2; }
+  strong { color: #0b2b2c; }
+  a { color: var(--brand); text-decoration: none; }
+  code {
+    font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+    font-size: 9pt; background: var(--soft-2); padding: 0.3mm 1.2mm; border-radius: 1mm;
+  }
+
+  .section-intro { font-size: 10.8pt; color: var(--muted); margin-bottom: 4mm; }
+
+  /* ------------------------------------------------------------------ toc */
+  .toc { margin-top: 4mm; }
+  .toc-grid { columns: 2; column-gap: 10mm; }
+  .toc-item {
+    break-inside: avoid; margin: 0 0 2.1mm 0; padding-bottom: 1.4mm;
+    border-bottom: 0.25mm dotted #cbdad6; font-size: 9.7pt;
+  }
+  .toc-item b { color: var(--brand); display: inline-block; min-width: 8mm; }
+  .toc-sub { color: var(--muted); font-size: 8.7pt; margin: 0.6mm 0 0 8mm; }
+
+  /* ------------------------------------------------------------------ tables */
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 4mm 0; font-size: 9.3pt; break-inside: auto; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  th {
+    text-align: left; background: var(--soft-2); color: var(--brand-dark);
+    padding: 1.9mm 2.4mm; border-bottom: 0.5mm solid #b9d2cc; font-size: 8.8pt;
+    text-transform: uppercase; letter-spacing: 0.4pt;
+  }
+  td { padding: 1.9mm 2.4mm; border-bottom: 0.25mm solid var(--line); vertical-align: top; }
+  td:first-child { font-weight: 600; color: #123c39; }
+
+  /* ------------------------------------------------------------------ callouts */
+  .callout {
+    border-radius: 2.6mm; padding: 3.2mm 4mm; margin: 3mm 0 3.6mm 0;
+    break-inside: avoid; font-size: 9.6pt;
+  }
+  .callout .label {
+    display: inline-block; font-size: 7.6pt; font-weight: 800; letter-spacing: 1.1pt;
+    text-transform: uppercase; margin-bottom: 1.4mm;
+  }
+  .callout h3 { margin: 0 0 1.4mm 0; font-size: 10.5pt; }
+  .callout p:last-child, .callout ul:last-child, .callout ol:last-child { margin-bottom: 0; }
+
+  .example { background: var(--example-bg); border-left: 1.4mm solid var(--example); }
+  .example .label { color: var(--example); }
+  .example h3 { color: #0b4f5e; }
+
+  .tip { background: var(--tip-bg); border-left: 1.4mm solid #22c55e; }
+  .tip .label { color: var(--tip); }
+
+  .warning { background: var(--warn-bg); border-left: 1.4mm solid #f59e0b; }
+  .warning .label { color: var(--warn); }
+
+  .danger { background: var(--danger-bg); border-left: 1.4mm solid #ef4444; }
+  .danger .label { color: var(--danger); }
+
+  .platform {
+    background: var(--soft); border: 0.3mm solid var(--line); border-radius: 2.6mm;
+    padding: 3mm 4mm; margin: 2.5mm 0 3.4mm 0; break-inside: avoid; font-size: 9.6pt;
+  }
+  .platform h3 { margin: 0 0 1.5mm 0; display: flex; align-items: center; gap: 2mm; }
+  .badge {
+    font-size: 7.4pt; font-weight: 800; letter-spacing: 0.5pt; text-transform: uppercase;
+    padding: 0.8mm 2.1mm; border-radius: 1.4mm; color: #fff; background: var(--brand);
+  }
+  .badge.ios { background: #1d4ed8; }
+  .badge.android { background: #15803d; }
+  .badge.both { background: var(--brand); }
+
+  .path {
+    display: inline-block; background: #fff; border: 0.3mm solid #bcd4cf;
+    border-radius: 1.5mm; padding: 0.6mm 1.8mm; font-weight: 600; color: var(--brand-dark);
+    font-size: 9.1pt;
+  }
+
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6mm; margin: 2.5mm 0 3.5mm 0; }
+  .kpi {
+    background: var(--soft); border: 0.3mm solid var(--line); border-radius: 2.6mm;
+    padding: 2.8mm 3.4mm; break-inside: avoid;
+  }
+  .kpi b { display: block; color: var(--brand); font-size: 11pt; margin-bottom: 0.8mm; }
+
+  .steps { counter-reset: step; list-style: none; padding-left: 0; }
+  .steps > li { position: relative; padding-left: 8mm; margin-bottom: 2mm; break-inside: avoid; }
+  .steps > li::before {
+    counter-increment: step; content: counter(step);
+    position: absolute; left: 0; top: 0.1mm;
+    width: 5.4mm; height: 5.4mm; border-radius: 50%;
+    background: var(--brand); color: #fff; font-size: 8pt; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .card {
+    background: #fff; border: 0.3mm solid var(--line); border-radius: 2.8mm;
+    padding: 3.2mm 3.8mm; break-inside: avoid; margin-bottom: 2.6mm;
+  }
+  .card h3 { margin-top: 0; }
+
+  .small { font-size: 8.8pt; color: var(--muted); }
+  .keep { break-inside: avoid; }
+  .page-break { break-before: page; }
+  .student-page { break-before: page; }
+  .student-hero {
+    background: linear-gradient(140deg, #0F5C57, #0A383D); color: #fff;
+    border-radius: 4mm; padding: 8mm 9mm; margin-bottom: 5mm; break-inside: avoid;
+  }
+  .student-hero h1 { margin: 0 0 2mm 0; font-size: 22pt; }
+  .student-hero p { margin: 0; color: #d8f3ee; font-size: 11pt; }
+
+  .checklist { list-style: none; padding-left: 0; }
+  .checklist li { padding-left: 6.5mm; position: relative; margin-bottom: 1.8mm; }
+  .checklist li::before {
+    content: ""; position: absolute; left: 0; top: 0.7mm;
+    width: 3.4mm; height: 3.4mm; border: 0.45mm solid var(--brand); border-radius: 0.9mm;
+  }
+  .footer-note { margin-top: 5mm; padding-top: 2.5mm; border-top: 0.3mm solid var(--line); font-size: 8.3pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<!-- ================================================================ COPERTINA -->
+<div class="cover">
+  <div>
+    <div class="cover-top">
+      <div class="cover-logo">PP</div>
+      <div class="cover-brand">Presenze Pro<small>Gestione presenze, abbonamenti e corsi</small></div>
+    </div>
+    <div class="cover-main">
+      <div class="cover-kicker">Manuale d'uso ufficiale</div>
+      <h1>Guida completa<br>per l'uso quotidiano</h1>
+      <p class="cover-lead">Tutto quello che serve a titolare, reception, istruttori e studenti per usare Presenze Pro al meglio: dall'installazione al check-in, dalla tessera QR via WhatsApp ai report e al backup.</p>
+      <div class="cover-pills">
+        <span class="cover-pill">iPhone, iPad e iPod touch con iOS 17 o successivo</span>
+        <span class="cover-pill">Smartphone e tablet Android 8.0 o successivo</span>
+        <span class="cover-pill">Funziona completamente offline</span>
+        <span class="cover-pill">Include esempi reali passo passo</span>
+      </div>
+    </div>
+  </div>
+  <div class="cover-foot">
+    <span>Un unico manuale per tutti gli utenti: titolare, reception, istruttori, studenti.</span>
+    <span>Edizione dicembre 2026</span>
+  </div>
+</div>
+
+<!-- ================================================================ COME LEGGERE + INDICE -->
+<div>
+  <h1 class="chapter-title"><span class="num">GUIDA</span> Come usare questo manuale</h1>
+  <p class="section-intro">Presenze Pro esiste in due versioni native, <strong>iOS</strong> (iPhone/iPad) e <strong>Android</strong>, con le stesse funzioni e gli stessi dati. Le procedure sono quasi sempre identiche; dove l'interfaccia cambia, trovi un riquadro dedicato.</p>
+
+  <div class="kpi-grid">
+    <div class="kpi"><b>Badge iOS</b>Indica un passaggio specifico per iPhone/iPad.</div>
+    <div class="kpi"><b>Badge Android</b>Indica un passaggio specifico per smartphone/tablet Android.</div>
+    <div class="kpi"><b>Esempio reale</b>Riquadri azzurri con situazioni di tutti i giorni spiegate passo passo.</div>
+    <div class="kpi"><b>Avvisi</b>Attenzione, suggerimenti e operazioni irreversibili sono evidenziati.</div>
+  </div>
+
+  <div class="callout tip">
+    <span class="label">Suggerimento</span>
+    <p>Il manuale è pensato per essere stampato in A4. Puoi tenere una copia in reception e una in ufficio; le pagine finali contengono una <strong>guida rapida per lo studente</strong> da mostrare o fotocopiare.</p>
+  </div>
+
+  <h1 class="chapter-title" style="margin-top:7mm"><span class="num">INDICE</span> Indice dei capitoli</h1>
+  <div class="toc toc-grid">
+    <div class="toc-item"><b>1</b> Cos'è Presenze Pro e come funziona<div class="toc-sub">Dati locali, privacità, iOS e Android</div></div>
+    <div class="toc-item"><b>2</b> Installazione e primo avvio<div class="toc-sub">Onboarding, PIN, permessi</div></div>
+    <div class="toc-item"><b>3</b> L'interfaccia comune<div class="toc-sub">Schede, sede selezionata, stato degli abbonamenti</div></div>
+    <div class="toc-item"><b>4</b> Dashboard<div class="toc-sub">KPI, avvisi, grafico, azioni rapide</div></div>
+    <div class="toc-item"><b>5</b> Iscritti<div class="toc-sub">Anagrafica, tessera, scheda iscritto</div></div>
+    <div class="toc-item"><b>6</b> Tessera QR e invio via WhatsApp<div class="toc-sub">Badge, condivisione, scansione in reception</div></div>
+    <div class="toc-item"><b>7</b> Check-in<div class="toc-sub">Ricerca, QR, ingresso singolo, abbonamento</div></div>
+    <div class="toc-item"><b>8</b> Abbonamenti e listino<div class="toc-sub">Piani a ingressi e a tempo, sospensioni, rinnovi</div></div>
+    <div class="toc-item"><b>9</b> Calendario, corsi e istruttori<div class="toc-sub">Lezioni, conflitti, prenotazioni, lista d'attesa</div></div>
+    <div class="toc-item"><b>10</b> Report e incassi<div class="toc-sub">Periodi, KPI, export CSV e PDF</div></div>
+    <div class="toc-item"><b>11</b> Sedi, sale e staff<div class="toc-sub">Organizzazione dell'attività</div></div>
+    <div class="toc-item"><b>12</b> Impostazioni, sicurezza e backup<div class="toc-sub">Notifiche, PIN, biometria, backup JSON</div></div>
+    <div class="toc-item"><b>13</b> Esempi pratici passo passo<div class="toc-sub">Otto situazioni reali complete</div></div>
+    <div class="toc-item"><b>14</b> Problemi frequenti e FAQ<div class="toc-sub">Soluzioni rapide</div></div>
+    <div class="toc-item"><b>15</b> Privacy, sicurezza e glossario<div class="toc-sub">Come vengono trattati i dati</div></div>
+    <div class="toc-item"><b>16</b> Guida rapida per lo studente<div class="toc-sub">Pagina da fotocopiare o mostrare</div></div>
+  </div>
+</div>
+
+<!-- ================================================================ 1 -->
+<section class="chapter">
+  <h1 class="chapter-title"><span class="num">CAPITOLO 1</span> Cos'è Presenze Pro e come funziona</h1>
+  <p class="section-intro">Presenze Pro è l'app per gestire in modo semplice e veloce le presenze, gli abbonamenti, gli ingressi e i corsi di una attività con una o più sedi: palestre, studi, centri sportivi, coworking, sale corsi.</p>
+
+  <h2>1.1 Cosa puoi fare</h2>
+  <ul>
+    <li><strong>Registrare gli ingressi</strong> con ricerca manuale o scansione del QR della tessera.</li>
+    <li><strong>Vendere e rinnovare abbonamenti</strong> a ingressi o a tempo, con pagamenti in contanti, carta, bonifico o altro.</li>
+    <li><strong>Gestire gli iscritti</strong>: anagrafica, contatti, consensi, note, sedi abilitate e scheda completa.</li>
+    <li><strong>Organizzare corsi e lezioni</strong> con orari ricorrenti, sale, istruttori, capienza, prenotazioni e lista d'attesa.</li>
+    <li><strong>Controllare incassi e presenze</strong> con report per periodo e per sede, esportabili in CSV o PDF.</li>
+    <li><strong>Inviare la tessera QR via WhatsApp</strong> dal telefono Android e mostrarla a schermo su iPhone/iPad.</li>
+    <li><strong>Proteggere l'app</strong> con PIN a 4 cifre e, se disponibile, impronta digitale o riconoscimento del volto.</li>
+    <li><strong>Fare il backup completo</strong> in un file JSON compatibile tra iOS e Android.</li>
+  </ul>
+
+  <h2>1.2 I tuoi dati restano sul tuo dispositivo</h2>
+  <div class="callout tip">
+    <span class="label">Privacy al primo posto</span>
+    <p>Presenze Pro funziona <strong>completamente offline</strong>. Non c'è un server, non c'è un account da creare, non c'è tracciamento. I dati sono salvati solo sul telefono o tablet su cui usi l'app. La versione Android non richiede nemmeno il permesso di accesso a Internet.</p>
+  </div>
+  <table>
+    <thead><tr><th>Aspetto</th><th>iOS (iPhone/iPad)</th><th>Android</th></tr></thead>
+    <tbody>
+      <tr><td>Archivio dati</td><td>Database locale SwiftData</td><td>Database locale Room</td></tr>
+      <tr><td>Protezione PIN</td><td>Hash nel Portachiavi (Keychain)</td><td>Hash cifrato con chiave nel Keystore Android</td></tr>
+      <tr><td>Fotocamera</td><td>VisionKit, solo mentre scansioni un QR</td><td>CameraX + ML Kit, solo mentre scansioni un QR</td></tr>
+      <tr><td>Notifiche</td><td>Notifiche locali di sistema</td><td>Notifiche locali con WorkManager</td></tr>
+      <tr><td>Backup</td><td>File JSON esportabile</td><td>File JSON esportabile</td></tr>
+      <tr><td>Rete</td><td>Nessuna funzione online</td><td>Nessun permesso Internet</td></tr>
+    </tbody>
+  </table>
+  <p>I dati <strong>non si sincronizzano automaticamente</strong> tra due dispositivi. Per passare da un telefono all'altro si usa il backup JSON (capitolo 12). Lo stesso backup è compatibile tra iOS e Android: puoi esportarlo da un iPhone e importarlo su Android, o viceversa.</p>
+
+  <h2>1.3 Cosa non fa</h2>
+  <ul>
+    <li>Non gestisce pagamenti online con carta: registri tu l'incasso con il metodo scelto.</li>
+    <li>Non emette fatture elettroniche né invia corrispettivi telematici: le ricevute PDF sono <strong>ricevute interne di pagamento</strong>.</li>
+    <li>Non invia SMS, email o messaggi WhatsApp in automatico: sei sempre tu ad avviare la condivisione.</li>
+    <li>Non limita le funzioni in base al ruolo dello staff: i ruoli servono a organizzare il team, mentre l'accesso all'app è protetto da PIN o biometria (capitolo 11).</li>
+  </ul>
+
+  <div class="callout example">
+    <span class="label">Esempio reale</span>
+    <h3>La palestra con due sedi</h3>
+    <p>Un centro fitness ha la sede Centro e la sede Nord. Il titolare usa l'app su Android in reception e l'istruttore usa l'iPhone per controllare il calendario. Ogni dispositivo ha il proprio archivio locale: a fine giornata il titolare esporta il backup da Android e lo importa sull'iPhone se vuole avere i dati aggiornati anche lì. Se in reception si usa un solo dispositivo condiviso, questo passaggio non serve.</p>
+  </div>
+</section>
+
+<!-- ================================================================ 2 -->
+<section class="chapter">
+  <h1 class="chapter-title"><span class="num">CAPITOLO 2</span> Installazione e primo avvio</h1>
+
+  <h2>2.1 Installare l'app</h2>
+  <div class="platform">
+    <h3><span class="badge ios">iOS</span> iPhone e iPad</h3>
+    <p>Serve un dispositivo con <strong>iOS 17 o successivo</strong>. L'app viene installata dall'operatore tramite Xcode o TestFlight (nel progetto è presente anche il workflow di compilazione automatica). Le istruzioni tecniche per il Mac sono in <code>MAC_BUILD.md</code> e <code>CI_SETUP.md</code>.</p>
+  </div>
+  <div class="platform">
+    <h3><span class="badge android">Android</span> Smartphone e tablet</h3>
+    <p>Serve <strong>Android 8.0 o successivo</strong>. L'app si installa direttamente dal file <strong>APK</strong> (<code>app-debug.apk</code>), senza Play Store. Copia il file sul telefono, aprilo e consenti l'installazione da app sconosciute se richiesto. Le istruzioni complete sono in <code>ANDROID_BUILD.md</code>.</p>
+  </div>
+
+  <h2>2.2 Onboarding: configurare l'attività</h2>
+  <p>Al primo avvio l'app ti accompagna in due passaggi. Compila i dati con calma: potrai modificarli in seguito dalle Impostazioni.</p>
+  <ol class="steps">
+    <li><strong>Passo 1 — La tua attività.</strong> Inserisci <strong>Nome attività</strong> (es. “Studio Fit Milano”), <strong>Prima sede</strong> (es. “Sede Centro”), <strong>Città</strong> e <strong>Prezzo ingresso singolo</strong> in euro. Tocca <strong>Continua</strong>.</li>
+    <li><strong>Passo 2 — Sicurezza e preferenze.</strong> Scegli se proteggere l'app con PIN a 4 cifre (consigliato) e ripeti il PIN nella conferma. Se il dispositivo supporta impronta digitale o riconoscimento del volto compare l'opzione di sblocco rapido. Puoi anche attivare gli avvisi di scadenza e caricare i dati dimostrativi.</li>
+    <li>Tocca <strong>Inizia</strong>: l'app crea la prima sede e, se selezionati, pianifica le notifiche e carica gli esempi.</li>
+  </ol>
+  <div class="warning callout">
+    <span class="label">Attenzione ai dati dimostrativi</span>
+    <p>L'opzione <strong>Carica dati dimostrativi</strong> è attiva per impostazione predefinita. Se vuoi iniziare subito con i dati reali, disattivala prima di toccare <strong>Inizia</strong>. Se li hai già caricati, potrai azzerarli da <span class="path">Altro → Impostazioni → Backup e dati → Azzera tutti i dati</span>.</p>
+  </div>
+
+  <h2>2.3 Blocco app e accesso</h2>
+  <ul>
+    <li>Se hai attivato il PIN, a ogni apertura e al ritorno in primo piano l'app chiede il PIN o lo sblocco biometrico.</li>
+    <li>Il PIN è composto da <strong>4 cifre</strong>. In caso di PIN errato l'app mostra “PIN non corretto” e rimane bloccata.</li>
+    <li>Ricevi anche un avviso visivo con il nome dell'attività sulla schermata di blocco.</li>
+    <li>Puoi disattivare o cambiare il blocco in qualsiasi momento da <span class="path">Altro → Impostazioni → Sicurezza</span>.</li>
+  </ul>
+
+  <h2>2.4 Permessi richiesti</h2>
+  <table>
+    <thead><tr><th>Permesso</th><th>Quando viene chiesto</th><th>Perché serve</th></tr></thead>
+    <tbody>
+      <tr><td>Fotocamera (iOS/Android)</td><td>La prima volta che apri lo scanner QR nel Check-in</td><td>Leggere il codice QR della tessera</td></tr>
+      <tr><td>Notifiche (Android 13+, iOS)</td><td>Quando attivi gli avvisi di scadenza o crediti bassi</td><td>Inviare promemoria locali</td></tr>
+      <tr><td>Biometria</td><td>Quando attivi lo sblocco con impronta/volto</td><td>Sbloccare l'app senza digitare il PIN</td></tr>
+      <tr><td>Foto/Galleria (solo Android 8 e 9)</td><td>Quando tocchi “Salva immagine” nella tessera QR</td><td>Salvare il badge PNG in galleria</td></tr>
+    </tbody>
+  </table>
+  <p>Nessuno di questi permessi dà accesso a Internet. Se neghi un permesso, l'app continua a funzionare: puoi sempre cercare l'iscritto manualmente nel Check-in.</p>
+
+  <div class="callout example">
+    <span class="label">Esempio reale</span>
+    <h3>Il primo avvio della titolare Giulia</h3>
+    <p>Giulia apre l'app sul suo Android in reception. Inserisce “Palestra Aurora”, “Sede Centro”, “Milano”, prezzo ingresso 15 €. Disattiva i dati dimostrativi perché vuole caricare solo i soci veri. Sceglie un PIN di 4 cifre, attiva lo sblocco con impronta e gli avvisi di scadenza, lascia disattivata la biometria perché il tablet non la supporta. Tocca <strong>Inizia</strong>: l'app è pronta, con la sua sede e il listino vuoto da compilare.</p>
+  </div>
+</section>
+
+<!-- ================================================================ 3 -->
+<section class="chapter">
+  <h1 class="chapter-title"><span class="num">CAPITOLO 3</span> L'interfaccia comune</h1>
+
+  <h2>3.1 Le cinque schede in basso</h2>
+  <table>
+    <thead><tr><th>Scheda</th><th>Cosa contiene</th></tr></thead>
+    <tbody>
+      <tr><td>Dashboard</td><td>Riepilogo della giornata: incassi, ingressi, abbonamenti, avvisi, lezioni di oggi e azioni rapide.</td></tr>
+      <tr><td>Check-in</td><td>Ricerca iscritto, scanner QR, ingresso singolo, vendita abbonamento e ingressi di oggi.</td></tr>
+      <tr><td>Calendario</td><td>Vista settimanale delle lezioni, dettaglio lezione e prenotazioni.</td></tr>
+      <tr><td>Iscritti</td><td>Elenco e anagrafica degli iscritti, tessere, abbonamenti, pagamenti e ricevute.</td></tr>
+      <tr><td>Altro</td><td>Report e incassi, abbonamenti, listino e piani, corsi, istruttori, impostazioni.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>3.2 La sede selezionata</h2>
+  <p>Molte schermate hanno un <strong>selettore sede</strong> (spesso in alto). La sede selezionata stabilisce:</p>
+  <ul>
+    <li>quale abbonamento è valido per l'ingresso (un piano può essere limitato a determinate sedi);</li>
+    <li>il prezzo dell'ingresso singolo proposto;</li>
+    <li>quali ingressi e incassi vengono mostrati in Dashboard, elenco ingressi di oggi e Report.</li>
+  </ul>
+  <p>Nella Dashboard e nei Report puoi scegliere <strong>Tutte le sedi</strong> per vedere i dati complessivi. Se una sede non compare, controlla che sia attiva in <span class="path">Altro → Impostazioni → Sedi e sale</span>.</p>
+
+  <h2>3.3 Stati dell'abbonamento e colori</h2>
+  <table>
+    <thead><tr><th>Stato</th><th>Significato</th></tr></thead>
+    <tbody>
+      <tr><td>Attivo</td><td>L'abbonamento è valido e utilizzabile nella sede selezionata.</td></tr>
+      <tr><td>In scadenza</td><td>Mancano 7 giorni o meno alla scadenza: l'abbonamento è ancora utilizzabile.</td></tr>
+      <tr><td>Scaduto</td><td>La data di scadenza (compresi gli eventuali giorni di tolleranza) è passata.</td></tr>
+      <tr><td>Esaurito</td><td>Un piano a ingressi non ha più crediti residui.</td></tr>
+      <tr><td>Sospeso</td><td>L'abbonamento è congelato: non è utilizzabile finché non viene riattivato.</td></tr>
+      <tr><td>Annullato</td><td>L'abbonamento è stato disattivato ma resta nello storico dell'iscritto.</td></tr>
+    </tbody>
+  </table>
+  <p>Nella scheda iscritto e nelle liste vedi anche il dettaglio dei crediti (“5 ingressi residui”) e della scadenza (“Scade tra 12 giorni”, “Scade oggi”, “Scade domani”).</p>
+
+  <h2>3.4 Operatore in turno</h2>
+  <p>Il nome dell'operatore si imposta in <span class="path">Altro → Impostazioni → Attività → Operatore in turno</span>. Viene mostrato nel saluto della Dashboard (“Ciao, …”) e registrato nel registro attività delle operazioni. In reception, se più persone usano lo stesso dispositivo, aggiorna questo campo a ogni cambio turno: bastano pochi secondi.</p>
+</section>
+
+<!-- ================================================================ 4 -->
+<section class="chapter">
+  <h1 class="chapter-title"><span class="num">CAPITOLO 4</span> Dashboard</h1>
+  <p class="section-intro">La Dashboard è la prima schermata che vedi dopo lo sblocco: risponde a colpo d'occhio alle domande “quanto ho incassato oggi?”, “quante persone sono entrate?”, “chi devo richiamare per il rinnovo?”.</p>
+
+  <h2>4.1 Cosa trovi nella schermata</h2>
+  <div class="kpi-grid">
+    <div class="kpi"><b>Incasso oggi</b>Somma degli incassi di oggi per la sede selezionata, con il numero di pagamenti.</div>
+    <div class="kpi"><b>Ingressi oggi</b>Numero di ingressi registrati in reception oggi.</div>
+    <div class="kpi"><b>Abbonamenti attivi</b>Abbonamenti utilizzabili in tutte le sedi.</div>
+    <div class="kpi"><b>In scadenza</b>Abbonamenti che scadono entro i giorni di preavviso impostati.</div>
+  </div>
+  <ul>
+    <li><strong>Azioni rapide:</strong> <em>Nuovo iscritto</em>, <em>Ingresso</em> (vende un ingresso singolo anche a un ospite) e <em>Abbonamento</em> (vende un nuovo abbonamento).</li>
+    <li><strong>Avvisi:</strong> elenco di abbonamenti in scadenza e con pochi crediti residui. Toccando un avviso apri direttamente la scheda dell'iscritto per rinnovare o contattarlo.</li>
+    <li><strong>Incassi ultimi 7 giorni:</strong> grafico a barre degli incassi giornalieri.</li>
+    <li><strong>Corsi di oggi:</strong> le lezioni in programma oggi; tocca una lezione per aprire il dettaglio e gestire le prenotazioni.</li>
+  </ul>
+
+  <h2>4.2 Come cambia con la sede</h2>
+  <p>Il selettore sede in alto filtra KPI, avvisi, ingressi e grafico. Se gestisci più sedi, controlla sempre quale sede è selezionata prima di leggere i numeri: un incasso di 300 € sulla sede Centro non comprende gli incassi della sede Nord.</p>
+
+  <div class="callout example">
+    <span class="label">Esempio reale</span>
+    <h3>Lunedì mattina in reception</h3>
+    <p>Sono le 9:05 e Marta apre l'app sulla sede Centro. La Dashboard mostra: <strong>Incasso oggi 0 €</strong>, <strong>Ingressi oggi 0</strong>, <strong>Abbonamenti attivi 48</strong>, <strong>In scadenza 3</strong>. Negli avvisi compare “Pacchetto 10 ingressi – 2 ingressi residui” accanto a Luca Bianchi e “Mensile – Scade tra 2 giorni” accanto a Sara Conti. Marta tocca l'avviso di Sara e dalla scheda iscritto vende il rinnovo mensile. Poi, quando arrivano i primi soci, registra gli ingressi dalla scheda Check-in.</p>
+  </div>
+
+  <div class="callout tip">
+    <span class="label">Suggerimento</span>
+    <p>Gli avvisi in Dashboard usano il preavviso impostato in <span class="path">Altro → Impostazioni → Notifiche</span> (predefinito 7 giorni) e la soglia di crediti bassi (predefinita 2 ingressi). Puoi cambiarli in base a quanto tempo vuoi avere per richiamare i soci.</p>
+  </div>
+</section>
+
+<!-- ================================================================ 5 -->
+<section class="chapter">
+  <h1 class="chapter-title"><span class="num">CAPITOLO 5</span> Iscritti</h1>
+  <p class="section-intro">La scheda <strong>Iscritti</strong> raccoglie l'anagrafica di tutte le persone che frequentano l'attività, la loro tessera e lo storico completo di abbonamenti, ingressi, pagamenti e prenotazioni.</p>
+
+  <h2>5.1 Elenco e filtri</h2>
+  <ul>
+    <li>Usa la barra di ricerca per trovare un iscritto per nome, cognome, telefono o codice tessera.</li>
+    <li>I filtri rapidi sono: <strong>Tutti</strong>, <strong>Attivi</strong>, <strong>In scadenza</strong>, <strong>Senza abbonamento</strong>.</li>
+    <li>Ogni riga mostra nome, codice tessera, stato e, se presente, il piano attivo con la scadenza o i crediti residui.</li>
+  </ul>
+
+  <h2>5.2 Nuovo iscritto e modifica</h2>
+  <p>Tocca il pulsante <strong>+</strong> (o <em>Nuovo iscritto</em> dalla Dashboard) per aprire il modulo. I campi sono raggruppati in sezioni:</p>
+  <table>
+    <thead><tr><th>Sezione</th><th>Campi</th></tr></thead>
+    <tbody>
+      <tr><td>Anagrafica</td><td>Nome, Cognome, Telefono, Email, Data di nascita, Codice fiscale. Sono richiesti almeno nome e cognome.</td></tr>
+      <tr><td>Tessera</td><td>Codice tessera (generato automaticamente con <strong>Genera</strong>, oppure inserito a mano) e interruttore <strong>Iscritto attivo</strong>.</td></tr>
+      <tr><td>Sedi abilitate</td><td>Sedi in cui l'iscritto può accedere. Se non selezioni alcuna sede, l'iscritto è abilitato a tutte.</td></tr>
+      <tr><td>Consensi</td><td>Consenso privacy (GDPR) e consenso alle comunicazioni commerciali.</td></tr>
+      <tr><td>Note</td><td>Note interne (es. patologie, preferenze di orario, info amministrative).</td></tr>
+    </tbody>
+  </table>
+  <p>Tocca <strong>Salva</strong>. Se manca un dato obbligatorio o il codice tessera è già usato, l'app mostra il messaggio da correggere.</p>
+
+  <h2>5.3 La scheda iscritto</h2>
+  <p>Toccando un iscritto dall'elenco si apre la sua scheda completa:</p>
+  <ul>
+    <li><strong>Intestazione:</strong> nome, codice tessera, stato e abbonamento principale con crediti e scadenza.</li>
+    <li><strong>Azioni principali:</strong> <span class="path">Registra ingresso</span>, <span class="path">Vendi abbonamento</span>, <span class="path">Rinnova</span> (o <em>Altro piano</em> se non ha un piano attivo), <span class="path">Ingresso singolo</span>, <span class="path">Mostra tessera QR</span>. Su iPhone/iPad trovi anche l'icona QR in alto a destra e l'icona matita per modificare i dati.</li>
+    <li><strong>Abbonamenti:</strong> storico di tutti gli abbonamenti con crediti, scadenza, data di inizio, prezzo pagato e azioni <em>Rinnova</em>, <em>Riattiva</em>, <em>Sospendi</em>, <em>Annulla abbonamento</em>.</li>
+    <li><strong>Ultimi ingressi:</strong> data, ora, tipo di ingresso, sede ed eventuale importo pagato.</li>
+    <li><strong>Pagamenti:</strong> ricevute con numero progressivo (es. <code>RIC-2026-0001</code>), importo, metodo e icona di condivisione per inviare la ricevuta PDF.</li>
+    <li><strong>Prenotazioni corsi:</strong> lezioni future e stati delle prenotazioni.</li>
+  </ul>
+
+  <h2>5.4 Modificare o eliminare un iscritto</h2>
+  <p>Tocca la matita o <em>Modifica</em> per cambiare i dati. Per eliminare un iscritto scorri in fondo alla scheda e tocca <strong>Elimina iscritto</strong>: l'app chiede conferma e avvisa che verranno eliminati anche abbonamenti, ingressi, pagamenti e prenotazioni di quella persona. L'operazione <strong>non è reversibile</strong>: se vuoi conservare lo storico, disattiva l'iscritto gli operatori (togli <em>Iscritto attivo</em>) invece di eliminarlo.</p>
+
+  <div class="callout example">
+    <span class="label">Esempio reale</span>
+    <h3>Registrare un nuovo socio al banco</h3>
+    <p>Un ragazzo entra per la prima volta. Dalla Dashboard la reception tocca <strong>Nuovo iscritto</strong>, inserisce nome, cognome e telefono, lascia che l'app generi il codice tessera, seleziona la sede Centro tra le sedi abilitate e attiva il consenso privacy. Toccando <strong>Salva</strong> l'iscritto è creato. Ora dalla sua scheda vende l'abbonamento mensile e poi genera la tessera QR da inviargli su WhatsApp (capitolo 6).</p>
+  </div>
+</section>
+
+<!-- ================================================================ 6 -->
+<section class="chapter">
+  <h1 class="chapter-title"><span class="num">CAPITOLO 6</span> Tessera QR e invio via WhatsApp</h1>
+  <p class="section-intro">Ogni iscritto ha una tessera con un codice univoco e un codice QR. Lo studente mostra il QR in reception e l'operatore lo inquadra per registrare l'ingresso: è il modo più rapido e sicuro per evitare errori di ricerca.</p>
+
+  <h2>6.1 Come funziona la tessera</h2>
+  <ul>
+    <li>Il codice tessera si genera automaticamente quando crei l'iscritto; puoi anche generarlo o cambiarlo dalla scheda di modifica con il pulsante <strong>Genera</strong>.</li>
+    <li>Il codice QR contiene <strong>il codice tessera</strong>. I QR generati da iPhone sono leggibili da Android e viceversa.</li>
+    <li>L'immagine badge mostra: nome attività, eventuale nome della sede, nome e cognome dell'iscritto, codice tessera, QR e la frase <em>“Mostra il QR in reception per registrare l'ingresso.”</em></li>
+    <li>Se un iscritto è stato eliminato o disattivato, il suo QR non viene accettato allo scanner.</li>
+  </ul>
+
+  <h2>6.2 Generare e condividere la tessera</h2>
+  <div class="platform">
+    <h3><span class="badge android">Android</span> Invio diretto su WhatsApp</h3>
+    <ol class="steps">
+      <li>Apri <span class="path">Iscritti → iscritto → Mostra tessera QR</span>.</li>
+      <li>Si apre la schermata <strong>Tessera iscritto</strong> con l'anteprima del badge.</li>
+      <li>Tocca <strong>Invia via WhatsApp</strong>: l'app apre WhatsApp (o WhatsApp Business, se installato) con l'immagine allegata e una didascalia già pronta: <em>“Ciao [nome], ecco la tua tessera [attività] – [sede]. Codice tessera: [codice]. Mostra il QR in reception per registrare l'ingresso.”</em></li>
+      <li>Scegli il contatto o il gruppo e invia. Se WhatsApp non è installato, si apre il menu di condivisione di Android per scegliere un'altra app.</li>
+      <li><strong>Salva immagine</strong> salva il badge PNG nella galleria del telefono; <strong>Condividi immagine</strong> apre il menu di condivisione generico (email, Drive, ecc.).</li>
+    </ol>
+  </div>
+  <div class="platform">
+    <h3><span class="badge ios">iOS</span> Tessera a schermo su iPhone/iPad</h3>
+    <ol class="steps">
+      <li>Apri <span class="path">Iscritti → iscritto</span> e tocca l'icona <strong>QR</strong> in alto a destra.</li>
+      <li>Si apre il foglio <em>Tessera iscritto</em> con il QR grande, il codice tessera e la scritta <em>“Mostra il QR in reception per registrare l'ingresso.”</em></li>
+      <li>Mostra lo schermo in reception oppure realizza uno screenshot e invialo tu allo studente con WhatsApp o un'altra app.</li>
+      <li>Per chiudere tocca <strong>Chiudi</strong>.</li>
+    </ol>
+  </div>
+
+  <div class="callout tip">
+    <span class="label">Suggerimento</span>
+    <p>Su Android, dopo aver toccato <strong>Salva immagine</strong>, puoi anche stampare il badge dalla galleria o condividerlo come immagine. Conserva l'immagine in una cartella dedicata sul telefono della reception per ritrovarla in fretta.</p>
+  </div>
+
+  <h2>6.3 Scansionare il QR in reception</h2>
+  <ol class="steps">
+    <li>Nella scheda <strong>Check-in</strong> verifica che sia selezionata la sede giusta, poi tocca l'icona dello <strong>scanner QR</strong> in alto a destra.</li>
+    <li>La prima volta concedi il permesso di accesso alla fotocamera. Su iOS la scansione con fotocamera funziona sui dispositivi reali (nel simulatore si usa la ricerca manuale).</li>
+    <li>Inquadra il QR dello studente dallo schermo del suo telefono o dalla stampa. Appena riconosciuto, l'app apre automaticamente la scheda di check-in dell'iscritto.</li>
+    <li>Se il codice non corrisponde a nessun iscritto attivo, appare l'avviso <strong>Tessera non riconosciuta</strong>: chiudi e cerca l'iscritto a mano.</li>
+  </ol>
+
+  <div class="callout example">
+    <span class="label">Esempio reale</span>
+    <h3>Lo studente mostra il QR arrivando in palestra</h3>
+    <p>Davide ha ricevuto su WhatsApp la tessera inviata dalla reception. Arriva alle 18:45, apre la chat e mostra il QR. La reception apre <strong>Check-in</strong>, tocca lo scanner e inquadra lo schermo di Davide: l'app apre la scheda di Davide con l'abbonamento “Pacchetto 10 ingressi – 4 residui” e la reception tocca <strong>Registra ingresso</strong>. Dopo la conferma i crediti scendono a 3 e l'ingresso compare in <strong>Ingressi di oggi</strong>.</p>
+  </div>
+
+  <div class="callout warning">
+    <span class="label">Attenzione</span>
+    <p>Se il QR non si legge per riflessi o luminosità, non serve rifare la tessera: chiudi lo scanner e usa la ricerca manuale per nome, telefono o codice tessera. Il codice tessera è scritto sotto il QR e può essere digitato direttamente.</p>
+  </div>
+</section>
+
+<!-- ================================================================ 7 -->
+<section class="chapter">
+  <h1 class="chapter-title"><span class="num">CAPITOLO 7</span> Check-in</h1>
+  <p class="section-intro">Il Check-in è il cuore dell'app: registra chi entra, scala i crediti o verifica la validità di un abbonamento a tempo, e in pochi tocchi permette di vendere un ingresso o un nuovo abbonamento.</p>
+
+  <h2>7.1 Trovare un iscritto</h2>
+  <ul>
+    <li>Nella scheda <strong>Check-in</strong> digita nella barra di ricerca <strong>nome, cognome, telefono o codice tessera</strong>: l'elenco si filtra in tempo reale.</li>
+    <li>In alto vedi il numero di iscritti trovati; in basso, l'elenco <strong>Ingressi di oggi</strong> per la sede selezionata.</li>
+    <li>Tocca un iscritto per aprire la scheda di check-in.</li>
+  </ul>
+
+  <h2>7.2 La scheda di check-in</h2>
+  <p>La scheda mostra il nome dell'iscritto, l'eventuale abbonamento valido per la sede selezionata (o la scritta <strong>Nessun abbonamento</strong>) e i pulsanti disponibili:</p>
+  <table>
+    <thead><tr><th>Pulsante</th><th>Cosa fa</th></tr></thead>
+    <tbody>
+      <tr><td>Registra ingresso</td><td>Registra l'ingresso con l'abbonamento attivo: scala 1 credito nei piani a ingressi, nessun credito nei piani a tempo.</td></tr>
+      <tr><td>Vendi abbonamento</td><td>Apre la vendita di un abbonamento con l'iscritto già selezionato.</td></tr>
+      <tr><td>Vendi ingresso singolo</td><td>Registra un pagamento per un singolo ingresso (per questo iscritto o per un ospite) e contestualmente l'ingresso di oggi.</td></tr>
+      <tr><td>Vendi nuovo abbonamento</td><td>Compare quando l'iscritto non ha abbonamenti: apre la vendita di un nuovo piano.</td></tr>
+      <tr><td>Apri scheda iscritto</td><td>Porta alla scheda completa dell'iscritto.</td></tr>
+    </tbody>
+  </table>
+  <p>Se l'abbonamento non è valido nella sede selezionata compare l'etichetta <strong>Non valido qui</strong>. Se l'abbonamento è scaduto, esaurito, sospeso o annullato, l'app lo segnala come non utilizzabile e propone la vendita di un nuovo abbonamento o di un ingresso singolo.</p>
+
+  <h2>7.3 Regole di validità</h2>
+  <ul>
+    <li><strong>Piano a ingressi:</strong> ogni check-in scala 1 credito. Se i crediti sono 0 l'abbonamento è <em>Esaurito</em> e non consente l'ingresso.</li>
+    <li><strong>Piano a tempo:</strong> ingressi illimitati fino alla scadenza (più gli eventuali giorni di tolleranza).</li>
+    <li><strong>Sede:</strong> se il piano è limitato a determinate sedi, l'ingresso è valido solo in quelle sedi.</li>
+    <li><strong>Doppio ingresso:</strong> se l'opzione <em>Blocca ingressi duplicati</em> è attiva, lo stesso iscritto non può registrare due ingressi nella stessa sede nello stesso giorno. Se serve (es. doppia sessione), disattiva l'opzione in <span class="path">Altro → Impostazioni → Regole check-in</span>.</li>
+    <li><strong>Scelta automatica dell'abbonamento:</strong> se l'iscritto ha più abbonamenti utilizzabili, l'app sceglie quello con la scadenza più vicina valido per la sede.</li>
+  </ul>
+
+  <h2>7.4 Vendere un ingresso singolo</h2>
+  <ol class="steps">
+    <li>Tocca <strong>Ingresso singolo</strong> nella scheda Check-in (o l'omonimo pulsante nella scheda iscritto, o l'azione rapida <em>Ingresso</em> in Dashboard).</li>
+    <li>In <strong>Cliente</strong> scegli <em>Iscritto</em> (seleziona la persona) oppure <em>Ospite</em> e inserisci nome e cognome.</li>
+    <li>Seleziona la <strong>Sede</strong>: l'importo viene proposto automaticamente dal prezzo ingresso singolo della sede e puoi modificarlo nel campo <strong>Importo</strong>.</li>
+    <li>Scegli il <strong>Metodo di pagamento</strong>: Contanti, Carta, Bonifico, Altro.</li>
+    <li>Tocca <strong>Registra pagamento e ingresso</strong>: l'app genera la ricevuta progressiva, registra il pagamento e l'ingresso di oggi.</li>
+  </ol>
+
+  <h2>7.5 Vendere un abbonamento</h2>
+  <ol class="steps">
+    <li>Tocca <strong>Vendi abbonamento</strong> nella scheda di check-in, oppure l'azione rapida <em>Abbonamento</em> in Dashboard, oppure <em>Vendi abbonamento</em> nella scheda iscritto.</li>
+    <li>Seleziona l'<strong>Iscritto</strong> e il <strong>Piano</strong> (compaiono solo i piani attivi validi per la sede scelta).</li>
+    <li>Controlla la <strong>Data inizio</strong> (oggi per impostazione predefinita) e il <strong>Prezzo</strong>, modificabile se fai uno sconto o un prezzo personalizzato.</li>
+    <li>Scegli il <strong>Metodo di pagamento</strong>.</li>
+    <li>Se la data di inizio è oggi o precedente, puoi lasciare attivo <strong>Registra anche l'ingresso di oggi</strong> per far entrare subito il cliente nello stesso passaggio.</li>
+    <li>Controlla il <strong>Riepilogo</strong> e tocca <strong>Conferma e incassa</strong>.</li>
+  </ol>
+
+  <div class="callout example">
+    <span class="label">Esempio reale</span>
+    <h3>Mario arriva con l'ultimo ingresso del pacchetto</h3>
+    <p>Mario ha un “Pacchetto 5 ingressi” con 1 credito residuo. La reception lo cerca, apre la scheda di check-in e tocca <strong>Registra ingresso</strong>: i crediti scendono a 0 e l'abbonamento diventa <strong>Esaurito</strong>. Da quel momento, se Mario prova a entrare di nuovo, l'app rifiuta il check-in con “Nessun credito residuo”. La reception gli propone un nuovo pacchetto: tocca <strong>Vendi abbonamento</strong>, seleziona il piano, conferma il prezzo e incassa. Se Mario vuole entrare subito, lascia selezionato <strong>Registra anche l'ingresso di oggi</strong>.</p>
+  </div>
+
+  <div class="callout example">
+    <span class="label">Esempio reale</span>
+    <h3>Un ospite paga la singola lezione</h3>
+    <p>Un amico di un socio vuole provare un corso. Dalla scheda Check-in la reception tocca <strong>Ingresso singolo</strong>, sceglie <strong>Ospite</strong> e scrive “Paolo Neri”, seleziona la sede Centro (importo proposto 15 €), sceglie <strong>Carta</strong> e conferma. L'app registra un incasso di 15 € con ricevuta <code>RIC-2026-0001</code> e un ingresso nei movimenti di oggi, senza creare un iscritto.</p>
+  </div>
+
+  <div class="callout example">
+    <span class="label">Esempio reale</span>
+    <h3>Errore “Sede sbagliata”</h3>
+    <p>Chiara ha un abbonamento valido solo per la sede Nord, ma è arrivata alla sede Centro. Lo scanner la riconosce, ma nella scheda di check-in compare <strong>Non valido qui</strong> e l'app non permette di scalare i crediti. La reception le spiega che il suo piano è limitato alla sede Nord e le vende un ingresso singolo per la sede Centro (oppure le propone un piano valido su tutte le sedi).</p>
+  </div>
+</section>
+
+<!-- ================================================================ 8 -->
+<section class="chapter">
+  <h1 class="chapter-title"><span class="num">CAPITOLO 8</span> Abbonamenti e listino</h1>
+  <p class="section-intro">In <strong>Altro → Abbonamenti</strong> trovi tutti gli abbonamenti venduti, mentre in <strong>Altro → Listino e piani</strong> definisci i prezzi e le regole che l'app applica a ogni vendita.</p>
+
+  <h2>8.1 Il listino e i tipi di piano</h2>
+  <p>Tocca <strong>+</strong> in <em>Listino e piani</em> per creare un nuovo piano. Scegli il tipo:</p>
+  <div class="two-col">
+    <div class="card">
+      <h3>Piano a ingressi</h3>
+      <p>Il cliente acquista un numero prestabilito di ingressi. Campi principali:</p>
+      <ul>
+        <li><strong>Ingressi inclusi</strong>: numero di crediti.</li>
+        <li><strong>Validità</strong>: giorni dopo i quali il piano scade; <em>nessuna scadenza</em> indica validità illimitata.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Piano a tempo</h3>
+      <p>Il cliente ha accesso illimitato fino alla scadenza. Campo principale:</p>
+      <ul>
+        <li><strong>Durata</strong>: numero di giorni di validità dall'inizio dell'abbonamento.</li>
+      </ul>
+    </div>
+  </div>
+  <p>Per entrambi i tipi puoi impostare:</p>
+  <ul>
+    <li><strong>Nome del piano</strong> e <strong>Prezzo</strong> in euro.</li>
+    <li><strong>Tolleranza scadenza</strong> (giorni di grazia): giorni in più dopo la scadenza in cui l'abbonamento resta utilizzabile.</li>
+    <li><strong>Sospensioni incluse</strong>: numero massimo di congelamenti consentiti all'anno/sull'abbonamento.</li>
+    <li><strong>Piano attivo</strong>: se disattivato non compare più tra i piani vendibili.</li>
+    <li><strong>Sedi valide</strong>: se non selezioni alcuna sede, il piano è valido in tutte.</li>
+    <li><strong>Colore</strong> e <strong>Note</strong> (descrizione o condizioni visibili in fase di scelta).</li>
+  </ul>
+  <div class="warning callout">
+    <span class="label">Attenzione</span>
+    <p>Il <strong>tipo di piano</strong> (a ingressi o a tempo) non è modificabile dopo la creazione. Se devi cambiarlo, crea un nuovo piano e disattiva quello vecchio: gli abbonamenti già venduti restano nello storico.</p>
+  </div>
+
+  <h2>8.2 Elenco abbonamenti e filtri</h2>
+  <p>In <span class="path">Altro → Abbonamenti</span> vedi tutti gli abbonamenti degli iscritti con i filtri <strong>Tutte</strong>, <strong>Attive</strong>, <strong>In scadenza</strong>, <strong>Scadute o esaurite</strong>, <strong>Sospese</strong>. Su ogni abbonamento puoi eseguire azioni rapide:</p>
+  <table>
+    <thead><tr><th>Azione</th><th>Effetto</th></tr></thead>
+    <tbody>
+      <tr><td>Rinnova</td><td>Apre la vendita di un nuovo abbonamento con iscritto e piano già selezionati. Il vecchio abbonamento resta nello storico fino a esaurimento o scadenza.</td></tr>
+      <tr><td>Sospendi</td><td>Congela l'abbonamento: non è più utilizzabile per gli ingressi e consuma una delle sospensioni incluse nel piano.</td></tr>
+      <tr><td>Riattiva</td><td>Riattiva un abbonamento sospeso. Nel piano a tempo la scadenza viene prorogata di tanti giorni quanti è durata la sospensione.</td></tr>
+      <tr><td>Annulla abbonamento</td><td>Disattiva definitivamente l'abbonamento. Resta visibile nello storico dell'iscritto.</td></tr>
+    </tbody>
+  </table>
+  <p>Le stesse azioni sono disponibili anche nella scheda iscritto, sezione <strong>Abbonamenti</strong>.</p>
+
+  <h2>8.3 Scadenze, giorni di grazia e crediti bassi</h2>
+  <ul>
+    <li>Un abbonamento è <strong>in scadenza</strong> quando mancano 7 giorni o meno alla scadenza.</li>
+    <li>I <strong>giorni di tolleranza</strong> permettono di continuare a usare l'abbonamento anche dopo la data di scadenza; l'app segnala comunque la scadenza e lo include tra gli avvisi.</li>
+    <li>I piani a ingressi senza validità non scadono mai: restano attivi finché hanno crediti.</li>
+    <li>Gli avvisi per i crediti bassi scattano quando gli ingressi residui sono pari o inferiori alla soglia impostata (predefinita 2).</li>
+  </ul>
+
+  <div class="callout example">
+    <span class="label">Esempio reale</span>
+    <h3>Sospensione per le vacanze di agosto</h3>
+    <p>Federica ha un abbonamento mensile a tempo (30 giorni, 2 sospensioni incluse) e parte per 14 giorni. Il 1° agosto la reception apre <span class="path">Altro → Abbonamenti</span>, trova l'abbonamento di Federica e tocca <strong>Sospendi</strong>. Durante le vacanze l'abbonamento risulta <strong>Sospeso</strong> e non è utilizzabile. Il 15 agosto, al rientro, la reception tocca <strong>Riattiva</strong>: la scadenza viene spostata avanti di 14 giorni e Federica non perde il periodo di vacanza. Ha consumato una delle 2 sospensioni incluse.</p>
+  </div>
+
+  <div class="callout example">
+    <span class="label">Esempio reale</span>
+    <h3>Rinnovo prima di esaurire il pacchetto</h3>
+    <p>Luca ha ancora 2 ingressi sul vecchio pacchetto e vuole rinnovare in anticipo. La reception vende un nuovo “Pacchetto 10 ingressi” con data inizio oggi. Ora Luca ha due abbonamenti attivi: l'app, al check-in, usa automaticamente quello con la scadenza più vicina tra quelli validi per la sede, così i vecchi crediti vengono consumati per primi senza sprechi.</p>
+  </div>
+</section>
+
+<!-- ================================================================ 9 -->
+<section class="chapter">
+  <h1 class="chapter-title"><span class="num">CAPITOLO 9</span> Calendario, corsi e istruttori</h1>
+  <p class="section-intro">Organizza le lezioni ricorrenti, evita sovrapposizioni di sale e istruttori, gestisci le prenotazioni con lista d'attesa e registra presenze e assenze.</p>
+
+  <h2>9.1 Creare un corso</h2>
+  <ol class="steps">
+    <li>Apri <span class="path">Altro → Corsi</span> e tocca <strong>+</strong>.</li>
+    <li>Compila <strong>Dettagli</strong>: nome del corso, descrizione, colore, interruttore <em>Corso attivo</em>.</li>
+    <li>In <strong>Sede e sala</strong> scegli la sede, la sala (con capienza) e l'istruttore, se previsti.</li>
+    <li>In <strong>Orario ricorrente</strong> imposta giorno della settimana, ora di inizio, durata in minuti e capienza.</li>
+    <li>Nella sezione <strong>Calendario</strong> lascia attivo <strong>Genera lezioni per le prossime 8 settimane</strong> se vuoi che l'app crei subito tutte le lezioni future, poi tocca <strong>Salva</strong>.</li>
+  </ol>
+  <p>Dalla lista dei corsi puoi anche toccare il menu di un corso e scegliere <strong>Genera lezioni</strong> per generare le prossime 8 settimane in un secondo momento, oppure <strong>Elimina corso</strong> (verranno eliminate anche lezioni e prenotazioni collegate). Le modifiche a giorno e orario valgono per le lezioni generate da quel momento in poi.</p>
+
+  <h2>9.2 Calendario e nuova lezione</h2>
+  <ul>
+    <li>La scheda <strong>Calendario</strong> mostra la settimana con i giorni e, sotto, le <strong>Lezioni del [data]</strong>; in alto trovi <strong>Oggi</strong> per tornare alla data corrente.</li>
+    <li>Tocca una lezione per aprire il <strong>Dettaglio lezione</strong>: prenotati, capienza, lista d'attesa e azioni.</li>
+    <li>Per creare una lezione singola extra tocca <strong>+</strong>: scegli corso, data, ora, sala e istruttore, eventuale capienza personalizzata e note. L'app mostra subito eventuali <strong>Conflitti rilevati</strong> e impedisce di creare la lezione se sala o istruttore sono già occupati in quella fascia oraria.</li>
+  </ul>
+
+  <h2>9.3 Prenotazioni, lista d'attesa e presenze</h2>
+  <ol class="steps">
+    <li>Nel dettaglio lezione tocca <strong>Prenota iscritto</strong>, seleziona la persona e conferma.</li>
+    <li>Se la lezione ha posti liberi, la prenotazione è <strong>Confermata</strong>. Se la capienza è raggiunta, l'iscritto va automaticamente in <strong>Lista d'attesa</strong>.</li>
+    <li>Quando un prenotato confermato viene annullato, il primo della lista d'attesa viene <strong>promosso automaticamente</strong> a confermato.</li>
+    <li>L'app rifiuta la prenotazione se l'iscritto è già prenotato in un'altra lezione sovrapposta nello stesso orario.</li>
+    <li>Il giorno della lezione, per ogni prenotato puoi toccare <strong>Segna presente</strong>, <strong>Segna assente</strong> o <strong>Annulla prenotazione</strong>.</li>
+    <li>Per annullare l'intera lezione tocca <strong>Annulla lezione</strong> e conferma: le prenotazioni esistenti restano visibili ma la lezione non è più attiva.</li>
+  </ol>
+
+  <h2>9.4 Istruttori</h2>
+  <p>In <span class="path">Altro → Istruttori</span> gestisci l'anagrafica degli istruttori: nome, cognome, telefono, email, colore, interruttore <em>Istruttore attivo</em>, <strong>Sedi di attività</strong> e note interne. Se non selezioni alcuna sede, l'istruttore è disponibile in tutte. Gli istruttori attivi compaiono nel menu della sala/istruttore quando crei un corso o una lezione.</p>
+
+  <div class="callout example">
+    <span class="label">Esempio reale</span>
+    <h3>Yoga del martedì: corso pieno e lista d'attesa</h3>
+    <p>Il corso “Yoga” del martedì alle 18:30 in Sala 1 ha capienza 12. La reception prenota 12 soci: il dodicesimo occupa l'ultimo posto. Quando si presenta il tredicesimo, il pulsante <strong>Prenota iscritto</strong> lo mette in <strong>Lista d'attesa</strong>. Poco dopo una prenotata annulla: l'app promuove automaticamente il primo in attesa a <strong>Confermato</strong> e la reception vede i posti aggiornati a 12/12. Il martedì successivo, in Sala 1, la reception apre il dettaglio lezione e segna i presenti con <strong>Segna presente</strong> e chi non è venuto con <strong>Segna assente</strong>: i posti tornano disponibili per nuovi prenotati.</p>
+  </div>
+
+  <div class="callout example">
+    <span class="label">Esempio reale</span>
+    <h3>Doppia prenotazione nello stesso orario</h3>
+    <p>Il corso di Pilates delle 19:00 in Sala 2 si sovrappone per mezz'ora a una lezione di Yoga a cui è già iscritta Elena. Quando la reception prova a prenotare Elena al Pilates, l'app blocca l'operazione e segnala che è già prenotata in un'altra lezione in quell'orario. La reception può così proporle un altro orario o annullare prima la prenotazione esistente.</p>
+  </div>
+</section>
+
+<!-- ================================================================ 10 -->
+<section class="chapter">
+  <h1 class="chapter-title"><span class="num">CAPITOLO 10</span> Report e incassi</h1>
+  <p class="section-intro">In <span class="path">Altro → Report e incassi</span> trovi il riepilogo economico e operativo dell'attività, filtrabile per periodo e per sede, con esportazioni pronte per il commercialista o per il titolare.</p>
+
+  <h2>10.1 Periodi e filtri</h2>
+  <p>Scegli il periodo con i pulsanti in alto: <strong>Oggi</strong>, <strong>7 giorni</strong>, <strong>Mese</strong>, <strong>Anno</strong> oppure <strong>Personalizzato</strong> (seleziona le date <em>Da</em> e <em>A</em>). Puoi filtrare per una singola sede o per tutte le sedi.</p>
+
+  <h2>10.2 KPI e grafici</h2>
+  <div class="kpi-grid">
+    <div class="kpi"><b>Incasso totale</b>Somma di tutti i pagamenti del periodo, con numero pagamenti.</div>
+    <div class="kpi"><b>Ingressi</b>Ingressi registrati nel periodo.</div>
+    <div class="kpi"><b>Abbonamenti venduti</b>Numero di abbonamenti venduti e ingressi singoli.</div>
+    <div class="kpi"><b>Ticket medio</b>Incasso medio per pagamento e numero di nuovi iscritti.</div>
+  </div>
+  <ul>
+    <li><strong>Andamento ultimi 7 giorni:</strong> grafico degli incassi giornalieri.</li>
+    <li><strong>Incassi per metodo:</strong> ripartizione tra contanti, carta, bonifico e altro, con importo e numero di pagamenti.</li>
+    <li><strong>Incassi per sede:</strong> ripartizione per sede con importo e conteggio.</li>
+    <li><strong>Occupazione corsi:</strong> percentuale media di occupazione delle lezioni e dettaglio delle prime 10 lezioni del periodo (prenotati/capienza).</li>
+  </ul>
+
+  <h2>10.3 Esportare i dati</h2>
+  <p>Nella sezione <strong>Esporta</strong> trovi due pulsanti:</p>
+  <ul>
+    <li><strong>CSV incassi:</strong> genera un file CSV con separatore <code>;</code>, codifica UTF-8 e intestazione <em>Data;Ricevuta;Cliente;Sede;Descrizione;Metodo;Importo</em>. Si apre correttamente con Excel italiano e contiene solo i movimenti del periodo e della sede selezionati.</li>
+    <li><strong>Report PDF:</strong> genera un report riepilogativo impaginato con nome attività, periodo, KPI, ripartizioni e occupazione, pronto da condividere o stampare.</li>
+  </ul>
+  <p>Dopo la generazione si apre il menu di condivisione del dispositivo: puoi salvare il file, inviarlo via email, WhatsApp o conservarlo in Drive. Su Android il file CSV/PDF viene creato nella cache condivisa dell'app e reso disponibile all'app scelta; su iOS si usa il foglio di condivisione di sistema.</p>
+
+  <div class="callout example">
+    <span class="label">Esempio reale</span>
+    <h3>Chiusura mensile per il commercialista</h3>
+    <p>Il 2 del mese il titolare apre <strong>Report e incassi</strong>, imposta il periodo <strong>Personalizzato</strong> dal 1° al 31 del mese precedente e lascia il filtro su <strong>Tutte le sedi</strong>. Controlla l'incasso totale e la ripartizione per metodo, poi tocca <strong>CSV incassi</strong> e sceglie di inviare il file via email al commercialista. Per sé stesso genera anche il <strong>Report PDF</strong> e lo salva in una cartella “Report” sul telefono.</p>
+  </div>
+
+  <div class="callout tip">
+    <span class="label">Suggerimento</span>
+    <p>Il CSV è pensato per l'elaborazione in Excel, il PDF per la lettura e la stampa. Se devi cambiare periodo prima di esportare, ricorda che l'export usa sempre il periodo e la sede selezionati nella schermata.</p>
+  </div>
+</section>
+
+<!-- ================================================================ 11 -->
+<section class="chapter">
+  <h1 class="chapter-title"><span class="num">CAPITOLO 11</span> Sedi, sale e staff</h1>
+
+  <h2>11.1 Sedi e sale</h2>
+  <p>Apri <span class="path">Altro → Impostazioni → Sedi e sale</span>. Tocca una sede per modificarne i dati o <strong>+</strong> per crearne una nuova.</p>
+  <table>
+    <thead><tr><th>Sezione</th><th>Dati</th></tr></thead>
+    <tbody>
+      <tr><td>Sede</td><td>Nome sede, indirizzo, città, CAP, telefono, email, orari di apertura, interruttore <em>Sede attiva</em>.</td></tr>
+      <tr><td>Tariffe</td><td><strong>Ingresso singolo</strong> in euro: è il prezzo proposto automaticamente quando vendi un ingresso singolo in quella sede.</td></tr>
+      <tr><td>Colore</td><td>Colore distintivo per riconoscere la sede in calendario e nelle liste.</td></tr>
+      <tr><td>Sale</td><td>Elenco delle sale con nome e capienza. Tocca <strong>Aggiungi</strong> per aggiungere una nuova sala (es. “Sala Yoga”, 18 posti).</td></tr>
+    </tbody>
+  </table>
+  <p>Per eliminare una sede tocca <strong>Elimina</strong> e conferma: vengono eliminate anche le sale collegate; iscritti e abbonamenti restano archiviati.</p>
+
+  <h2>11.2 Staff e ruoli</h2>
+  <p>In <span class="path">Altro → Impostazioni → Staff e ruoli</span> puoi registrare chi lavora in struttura: nome e cognome, ruolo (<strong>Titolare</strong>, <strong>Reception</strong>, <strong>Istruttore</strong>), sede principale e interruttore <strong>Attivo</strong>.</p>
+  <div class="warning callout">
+    <span class="label">Attenzione</span>
+    <p>I ruoli servono a organizzare il team e a ricordare chi fa cosa. <strong>Non limitano le funzioni dell'app</strong>: chiunque abbia il PIN o la biometria autorizzata può accedere a tutte le schermate. L'accesso all'app è protetto dal blocco PIN/biometrico del dispositivo.</p>
+  </div>
+
+  <h2>11.3 Registro attività</h2>
+  <p>L'app registra automaticamente nel registro attività le operazioni principali: check-in, ingressi singoli, vendite di abbonamenti, sospensioni, riattivazioni, annullamenti, caricamento dati dimostrativi, esportazione/importazione backup e azzeramento dati. Il registro è incluso nel backup completo.</p>
+
+  <div class="callout example">
+    <span class="label">Esempio reale</span>
+    <h3>Aggiungere una seconda sede e una sala corsi</h3>
+    <p>La palestra apre una succursale. Da <strong>Impostazioni → Sedi e sale</strong> il titolare tocca <strong>+</strong>, inserisce “Sede Nord”, indirizzo, città, prezzo ingresso singolo 15 € e aggiunge due sale: “Sala Pesi” (capienza 30) e “Sala Corsi” (capienza 18). Torna alla Dashboard e nel selettore sede sceglie Sede Nord per verificare che gli avvisi e gli ingressi siano quelli della nuova sede. Poi crea i corsi scegliendo Sede Nord e le relative sale.</p>
+  </div>
+</section>
+
+<!-- ================================================================ 12 -->
+<section class="chapter">
+  <h1 class="chapter-title"><span class="num">CAPITOLO 12</span> Impostazioni, sicurezza e backup</h1>
+  <p class="section-intro">Le Impostazioni si aprono da <span class="path">Altro → Impostazioni</span> e raccolgono i dati dell'attività, le regole di check-in, le notifiche, la sicurezza e la gestione dei dati.</p>
+
+  <h2>12.1 Attività e operatore</h2>
+  <ul>
+    <li><strong>Nome attività:</strong> compare su ricevute, report, schermata di blocco e badge della tessera QR.</li>
+    <li><strong>Operatore in turno:</strong> compare nel saluto della Dashboard e viene salvato nel registro attività.</li>
+  </ul>
+
+  <h2>12.2 Regole check-in</h2>
+  <p>L'interruttore <strong>Blocca ingressi duplicati</strong> (attivo per impostazione predefinita) impedisce due ingressi dello stesso iscritto nella stessa sede nello stesso giorno. Disattivalo solo se hai un'esigenza operativa precisa, ad esempio corsi con doppia sessione giornaliera.</p>
+
+  <h2>12.3 Notifiche e avvisi</h2>
+  <ol class="steps">
+    <li>Attiva <strong>Notifiche scadenze e crediti</strong>. Su Android 13 o successivo il sistema chiede il permesso notifiche; su iOS viene richiesta l'autorizzazione alle notifiche locali. Se neghi il permesso, l'app disattiva l'interruttore e ti invita a riabilitarlo dalle impostazioni di sistema.</li>
+    <li>Imposta <strong>Preavviso scadenza</strong> (da 1 a 30 giorni, predefinito 7): con quanti giorni di anticipo vuoi essere avvisato.</li>
+    <li>Imposta <strong>Avviso crediti bassi</strong> (da 0 a 10 ingressi, predefinito 2): quando un piano a ingressi scende a questa soglia ricevi un promemoria.</li>
+  </ol>
+  <p>I promemoria sono notifiche locali programmate per le <strong>ore 9:00</strong> del giorno previsto (preavviso, 7 giorni, 1 giorno, giorno della scadenza per gli abbonamenti in scadenza; mattina successiva per i crediti bassi). L'app ricalcola le notifiche all'avvio e quando torni in primo piano.</p>
+
+  <h2>12.4 Sicurezza: PIN, biometria e blocco app</h2>
+  <ul>
+    <li><strong>Blocco app con PIN:</strong> attiva o disattiva la richiesta del PIN all'apertura e al ritorno dal background. Se non hai ancora un PIN, l'app ti chiede di impostarlo.</li>
+    <li><strong>Cambia PIN:</strong> imposta un nuovo PIN di 4 cifre (inserimento e conferma).</li>
+    <li><strong>Sblocco con impronta/volto:</strong> disponibile se il dispositivo lo supporta e il blocco app è attivo.</li>
+    <li>Il PIN è memorizzato solo come hash cifrato: su iOS nel Portachiavi, su Android con chiave nel Keystore. Nessuno, nemmeno chi sviluppa l'app, può leggerlo.</li>
+  </ul>
+  <div class="danger callout">
+    <span class="label">Attenzione</span>
+    <p>Il PIN <strong>non è recuperabile</strong>. Se lo dimentichi e la biometria non è disponibile, l'unico modo per rientrare è disinstallare e reinstallare l'app (con perdita dei dati locali non salvati in un backup). Scegli un PIN che ricordi e, se possibile, attiva anche lo sblocco biometrico.</p>
+  </div>
+
+  <h2>12.5 Backup e dati</h2>
+  <p>Il backup completo salva in un unico file JSON: sedi, sale, iscritti, piani, abbonamenti, ingressi, pagamenti, prenotazioni, corsi, lezioni, istruttori, staff e registro attività.</p>
+  <table>
+    <thead><tr><th>Azione</th><th>Cosa succede</th></tr></thead>
+    <tbody>
+      <tr><td>Esporta backup completo</td><td>Apre il salvataggio/condivisione del file JSON. Salvalo in un luogo sicuro (Files, Drive, email a te stesso).</td></tr>
+      <tr><td>Importa backup</td><td>Selezioni un file JSON esportato da iOS o Android. L'app valida il file e poi sostituisce tutti i dati presenti con quelli del backup.</td></tr>
+      <tr><td>Carica dati dimostrativi</td><td>Sostituisce i dati attuali con un set di esempio: 2 sedi, 4 sale, 3 istruttori, 4 piani, 12 iscritti, abbonamenti, pagamenti, ingressi, 5 corsi con lezioni e prenotazioni.</td></tr>
+      <tr><td>Azzera tutti i dati</td><td>Elimina definitivamente sedi, sale, iscritti, abbonamenti, ingressi, pagamenti, corsi e registro attività. L'operazione non è reversibile.</td></tr>
+    </tbody>
+  </table>
+  <div class="warning callout">
+    <span class="label">Attenzione</span>
+    <p>Il file di backup <strong>non è cifrato</strong> e contiene dati personali degli iscritti: conservalo in un luogo protetto e non condividerlo con persone non autorizzate. L'importazione sostituisce tutti i dati: se hai inserito dati nuovi dopo l'ultimo backup, esporta prima un backup aggiornato. Se il file selezionato non è valido, l'app mostra un errore e <strong>non cancella nulla</strong>.</p>
+  </div>
+
+  <h2>12.6 Backup tra iPhone e Android</h2>
+  <ol class="steps">
+    <li>Sul telefono di partenza: <strong>Esporta backup completo</strong> e salva il file JSON (o invialo a te stesso).</li>
+    <li>Sul telefono di arrivo: <strong>Importa backup</strong> e seleziona lo stesso file.</li>
+    <li>Controlla che iscritti, abbonamenti, ingressi, corsi e impostazioni siano presenti. Il formato è lo stesso (versione 1, date ISO-8601, stessi nomi dei campi).</li>
+  </ol>
+  <div class="callout example">
+    <span class="label">Esempio reale</span>
+    <h3>Trasferire i dati da iPhone ad Android</h3>
+    <p>Il titolare ha usato l'app su iPhone per un mese, poi decide di passare al nuovo telefono Android per la reception. Su iPhone apre <strong>Impostazioni → Esporta backup completo</strong> e salva il file <code>presenze-backup-....json</code> su Google Drive. Sul nuovo Android installa Presenze Pro, completa l'onboarding (i dati dimostrativi verranno sostituiti) e da <strong>Impostazioni → Importa backup</strong> seleziona il file. Dopo pochi secondi ritrova tutti i soci, gli abbonamenti e i corsi sul nuovo dispositivo. Da quel momento usa solo Android e tiene l'iPhone come copia ferma, senza inserire nuovi dati su entrambi per evitare doppioni.</p>
+  </div>
+</section>
+
+<!-- ================================================================ 13 -->
+<section class="chapter">
+  <h1 class="chapter-title"><span class="num">CAPITOLO 13</span> Esempi pratici passo passo</h1>
+  <p class="section-intro">Otto situazioni reali che coprono l'intera giornata di una struttura: puoi seguirle come esercitazione con i dati dimostrativi o usarle come riferimento rapido in reception.</p>
+
+  <h3>Scenario 1 — Aprire l'attività da zero (o dopo i dati dimostrativi)</h3>
+  <ol class="steps">
+    <li>Se hai caricato i dati dimostrativi e vuoi iniziare con quelli veri: <span class="path">Altro → Impostazioni → Azzera tutti i dati → Azzera definitivamente</span>.</li>
+    <li>Verifica il nome attività e l'operatore in turno in <span class="path">Altro → Impostazioni → Attività</span>.</li>
+    <li>In <span class="path">Altro → Impostazioni → Sedi e sale</span> completa i dati della sede creata nell'onboarding e aggiungi le sale con la capienza.</li>
+    <li>In <span class="path">Altro → Listino e piani</span> crea i tuoi piani: ad esempio “Ingresso singolo” non serve nel listino perché si vende dal Check-in, mentre puoi creare “Pacchetto 10 ingressi” (a ingressi, 10 crediti, validità 180 giorni) e “Mensile” (a tempo, 30 giorni).</li>
+    <li>In <span class="path">Altro → Istruttori</span> e <span class="path">Altro → Corsi</span> inserisci il personale e gli orari ricorrenti.</li>
+    <li>Fai subito un <strong>Esporta backup completo</strong> e conservalo come copia di sicurezza della configurazione iniziale.</li>
+  </ol>
+
+  <h3>Scenario 2 — Nuovo iscritto con abbonamento mensile e tessera su WhatsApp</h3>
+  <ol class="steps">
+    <li><strong>Iscritti</strong> → <strong>+</strong> → compila nome, cognome, telefono; lascia il codice tessera generato automaticamente; seleziona la sede; attiva il consenso privacy; <strong>Salva</strong>.</li>
+    <li>Nella scheda dell'iscritto tocca <strong>Vendi abbonamento</strong> → scegli “Mensile” → data inizio oggi → metodo di pagamento → lascia attivo <strong>Registra anche l'ingresso di oggi</strong> → <strong>Conferma e incassa</strong>.</li>
+    <li>Tocca <strong>Mostra tessera QR</strong> → su Android <strong>Invia via WhatsApp</strong> e scegli il contatto; su iOS fai uno screenshot del QR e invialo.</li>
+    <li>Quando il nuovo socio arriva in reception, apri <strong>Check-in</strong>, tocca lo scanner e inquadra il QR: la scheda si apre già pronta per <strong>Registra ingresso</strong>.</li>
+  </ol>
+
+  <h3>Scenario 3 — Lo studente non ha il telefono o il QR non si legge</h3>
+  <ol class="steps">
+    <li>Nella scheda <strong>Check-in</strong> digita nella ricerca anche solo le prime lettere del nome, oppure il numero di telefono o il codice tessera.</li>
+    <li>Tocca il nome corretto nell'elenco.</li>
+    <li>Controlla l'abbonamento proposto e tocca <strong>Registra ingresso</strong>.</li>
+    <li>Se il socio ha perso la tessera, dalla scheda iscritto puoi modificare il codice tessera con <strong>Genera</strong> e reinviare la nuova immagine.</li>
+  </ol>
+
+  <h3>Scenario 4 — Un cliente vuole provare senza abbonamento</h3>
+  <ol class="steps">
+    <li>Dalla scheda <strong>Check-in</strong> tocca <strong>Ingresso singolo</strong> (oppure dalla Dashboard tocca <strong>Ingresso</strong>).</li>
+    <li>Se è un ospite scegli <strong>Ospite</strong> e scrivi nome e cognome; se è già iscritto scegli <strong>Iscritto</strong> e selezionalo.</li>
+    <li>Controlla sede, importo (15 € proposti dal prezzo della sede) e metodo di pagamento.</li>
+    <li>Tocca <strong>Registra pagamento e ingresso</strong>. L'incasso compare in Dashboard e nel Report di oggi.</li>
+  </ol>
+
+  <h3>Scenario 5 — Il cliente ha esaurito i crediti o l'abbonamento è scaduto</h3>
+  <ol class="steps">
+    <li>Al check-in l'app segnala che l'abbonamento non è utilizzabile (esaurito, scaduto o sospeso).</li>
+    <li>Spiega al cliente la situazione e proponi il rinnovo: tocca <strong>Vendi abbonamento</strong> (o <strong>Rinnova</strong> dalla scheda iscritto) e seleziona il piano concordato.</li>
+    <li>Se oggi deve entrare, lascia attivo <strong>Registra anche l'ingresso di oggi</strong>: l'app vende il nuovo abbonamento e registra anche l'ingresso.</li>
+    <li>Se invece oggi paga solo la singola entrata, scegli <strong>Vendi ingresso singolo</strong>.</li>
+  </ol>
+
+  <h3>Scenario 6 — Doppio ingresso nello stesso giorno</h3>
+  <ol class="steps">
+    <li>Un socio che è già entrato la mattina torna nel pomeriggio per una seconda attività.</li>
+    <li>Con <strong>Blocca ingressi duplicati</strong> attivo, l'app rifiuta il secondo check-in nella stessa sede e non scala crediti.</li>
+    <li>Se la seconda attività è prevista dal regolamento, il titolare può disattivare temporaneamente il blocco da <span class="path">Altro → Impostazioni → Regole check-in</span>, registrare l'ingresso e riattivare subito il blocco.</li>
+    <li>In alternativa, vende un <strong>Ingresso singolo</strong> dedicato alla seconda attività.</li>
+  </ol>
+
+  <h3>Scenario 7 — Lezione piena, lista d'attesa e gestione presenze</h3>
+  <ol class="steps">
+    <li>Dal <strong>Calendario</strong> apri la lezione del giorno.</li>
+    <li>Prenota i soci con <strong>Prenota iscritto</strong>: oltre la capienza l'app assegna lo stato <strong>Lista d'attesa</strong>.</li>
+    <li>Se qualcuno annulla, controlla che il primo in attesa sia passato a <strong>Confermato</strong>.</li>
+    <li>Durante la lezione segna i presenti con <strong>Segna presente</strong> e gli assenti con <strong>Segna assente</strong>.</li>
+    <li>Se la lezione va annullata del tutto, tocca <strong>Annulla lezione</strong> e conferma.</li>
+  </ol>
+
+  <h3>Scenario 8 — Chiusura di fine giornata</h3>
+  <ol class="steps">
+    <li>Apri <strong>Dashboard</strong> e controlla incasso di oggi e ingressi di oggi sulla sede selezionata.</li>
+    <li>Controlla gli avvisi di scadenza e crediti bassi e, se puoi, contatta i soci per i rinnovi.</li>
+    <li>Se hai registrato pagamenti, verifica in <strong>Altro → Report e incassi → Oggi</strong> che il totale corrisponda all'incasso della giornata.</li>
+    <li>Esporta il backup se è passato qualche giorno dall'ultimo: <span class="path">Altro → Impostazioni → Esporta backup completo</span>.</li>
+  </ol>
+</section>
+
+<!-- ================================================================ 14 -->
+<section class="chapter">
+  <h1 class="chapter-title"><span class="num">CAPITOLO 14</span> Problemi frequenti e FAQ</h1>
+
+  <table>
+    <thead><tr><th>Problema</th><th>Soluzione</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Lo scanner QR non si apre</td>
+        <td>Concedi il permesso Fotocamera all'app dalle impostazioni del dispositivo. Su iPhone/iPad simulatore la fotocamera non è disponibile: usa la ricerca manuale. Su Android puoi sempre usare la ricerca manuale dalla scheda Check-in.</td>
+      </tr>
+      <tr>
+        <td>“Tessera non riconosciuta”</td>
+        <td>Il QR non corrisponde a nessun iscritto attivo. Controlla che l'iscritto non sia disattivato o eliminato, che il codice tessera non sia stato cambiato dopo la generazione del QR e che la fotocamera inquadri tutto il quadrato. In alternativa cerca l'iscritto a mano e rigenera la tessera.</td>
+      </tr>
+      <tr>
+        <td>WhatsApp non si apre con l'immagine</td>
+        <td>Verifica che WhatsApp o WhatsApp Business sia installato. Se non lo è, l'app apre il menu di condivisione di Android: scegli un'altra app o salva prima l'immagine con <strong>Salva immagine</strong> e inviala manualmente.</td>
+      </tr>
+      <tr>
+        <td>Le notifiche non arrivano</td>
+        <td>Controlla che l'interruttore <strong>Notifiche scadenze e crediti</strong> sia attivo e che il permesso notifiche sia concesso nelle impostazioni di sistema. Su Android disattiva eventuali ottimizzazioni batteria aggressive per l'app. Ricorda che i promemoria sono programmati alle 9:00 e ricalcolati all'apertura dell'app.</td>
+      </tr>
+      <tr>
+        <td>“Ingresso già registrato” e non capisco perché</td>
+        <td>Il blocco ingressi duplicati impedisce due ingressi dello stesso iscritto nella stessa sede nello stesso giorno. Se l'ingresso precedente è un errore, contatta l'assistenza o disattiva il blocco dalle Impostazioni; se invece è un secondo accesso legittimo, disattiva temporaneamente il blocco o vendi un ingresso singolo.</td>
+      </tr>
+      <tr>
+        <td>“Sede errata” / “Non valido qui”</td>
+        <td>Il piano dell'iscritto è limitato a un'altra sede. Verifica le <strong>Sedi valide</strong> del piano o le <strong>Sedi abilitate</strong> dell'iscritto; se necessario vendi un ingresso singolo o un piano valido nella sede corrente.</td>
+      </tr>
+      <tr>
+        <td>Errore durante l'importazione del backup</td>
+        <td>Il file non è un backup valido o è danneggiato: l'app non modifica i dati esistenti. Esporta nuovamente il backup dal dispositivo di origine e riprova. Non modificare il file JSON a mano.</td>
+      </tr>
+      <tr>
+        <td>Ho dimenticato il PIN</td>
+        <td>Il PIN non è recuperabile. Se avevi attivato la biometria puoi sbloccare con impronta/volto. Altrimenti l'unica soluzione è disinstallare e reinstallare l'app: i dati locali non salvati in un backup vanno persi. Per questo motivo conserva backup regolari e scegli un PIN facile da ricordare.</td>
+      </tr>
+      <tr>
+        <td>Ho reinstallato l'app e non trovo i dati</td>
+        <td>I dati sono salvati solo sul dispositivo e vengono rimossi con l'app. Per recuperarli serve un backup JSON precedentemente esportato: reinstalla l'app, completa l'onboarding e usa <strong>Importa backup</strong>.</td>
+      </tr>
+      <tr>
+        <td>I dati non compaiono sull'altro telefono</td>
+        <td>L'app non sincronizza automaticamente: per aggiornare un secondo dispositivo devi esportare il backup dal primo e importarlo sul secondo. Evita di inserire dati su entrambi i dispositivi per non creare doppioni.</td>
+      </tr>
+      <tr>
+        <td>Android: “App non installata” o aggiornamento bloccato</td>
+        <td>Se sul telefono esiste già un'app con lo stesso pacchetto firmata diversamente, disinstallala e reinstalla l'APK (prima esporta un backup se puoi). Verifica anche di aver consentito l'installazione da app sconosciute.</td>
+      </tr>
+      <tr>
+        <td>Il totale del report non corrisponde</td>
+        <td>Controlla il periodo e il filtro sede selezionati: il report considera solo i pagamenti nel periodo e nella sede scelta. Ricorda che l'incasso di oggi in Dashboard usa la sede selezionata nella Dashboard.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Domande rapide</h2>
+  <h3>Posso usare l'app senza connessione a Internet?</h3>
+  <p>Sì, sempre. Tutte le funzioni, dalla scansione QR ai report e al backup, funzionano offline. La connessione serve solo al momento dell'installazione o dell'aggiornamento dell'app e per condividere file/immagini tramite app di terze parti (WhatsApp, email, Drive).</p>
+
+  <h3>Posso cambiare il prezzo di un ingresso singolo?</h3>
+  <p>Sì. Il prezzo proposto viene dalla sede, ma nel modulo di vendita puoi modificarlo per quel singolo pagamento. Per cambiare il prezzo predefinito della sede: <span class="path">Altro → Impostazioni → Sedi e sale → sede → Ingresso singolo</span>.</p>
+
+  <h3>Posso modificare un abbonamento già venduto?</h3>
+  <p>Non si modifica il piano già venduto: puoi sospenderlo, riattivarlo, annullarlo o vendere un nuovo abbonamento. Per correggere un errore di prezzo o di piano puoi annullare l'abbonamento (resta nello storico) e crearne uno corretto.</p>
+
+  <h3>I ruoli dello staff limitano quello che una persona può fare?</h3>
+  <p>No. I ruoli (Titolare, Reception, Istruttore) sono etichette organizzative. L'accesso all'app è protetto solo da PIN/biometria; per limitare l'accesso a determinate persone usa un PIN condiviso solo con chi autorizzato e cambialo quando necessario.</p>
+
+  <h3>La tessera QR scade?</h3>
+  <p>No, il QR contiene il codice tessera e resta valido finché l'iscritto è attivo e il codice non viene cambiato. Se rigeneri il codice tessera, la vecchia immagine non funziona più e va inviata la nuova.</p>
+</section>
+
+<!-- ================================================================ 15 -->
+<section class="chapter">
+  <h1 class="chapter-title"><span class="num">CAPITOLO 15</span> Privacy, sicurezza e glossario</h1>
+
+  <h2>15.1 Come vengono trattati i dati</h2>
+  <ul>
+    <li><strong>Tutto in locale:</strong> Presenze Pro non ha server né account. I dati non lasciano il dispositivo se non per un'azione esplicita dell'utente (condivisione QR/PDF/CSV, backup, email, WhatsApp).</li>
+    <li><strong>Nessuna connessione automatica:</strong> la versione Android non ha il permesso <code>INTERNET</code>; la versione iOS non effettua richieste di rete.</li>
+    <li><strong>PIN protetto:</strong> non viene salvato in chiaro. Su iOS è un hash nel Portachiavi; su Android è cifrato con AES-GCM e chiave nel Keystore.</li>
+    <li><strong>Fotocamera:</strong> usata solo mentre lo scanner QR è aperto, per leggere il codice. Le immagini non vengono salvate.</li>
+    <li><strong>Backup:</strong> il file JSON contiene dati personali ed è <strong>non cifrato</strong>. Salvalo in un luogo sicuro e limita l'accesso alle persone autorizzate.</li>
+    <li><strong>Consensi:</strong> i consensi GDPR e marketing sono registrati sulla scheda iscritto come promemoria organizzativo; non vengono inviate comunicazioni automatiche.</li>
+  </ul>
+
+  <h2>15.2 Buone pratiche per la reception</h2>
+  <ul class="checklist">
+    <li>Aggiorna l'<strong>Operatore in turno</strong> a ogni cambio turno.</li>
+    <li>Verifica la <strong>sede selezionata</strong> prima di registrare ingressi o leggere i numeri.</li>
+    <li>Esporta un <strong>backup completo</strong> almeno una volta a settimana e prima di ogni aggiornamento o cambio dispositivo.</li>
+    <li>Non condividere il PIN con persone non autorizzate e cambialo se lascia l'incarico qualcuno che lo conosceva.</li>
+    <li>Controlla gli <strong>avvisi</strong> in Dashboard ogni mattina per richiamare i soci in scadenza.</li>
+    <li>Usa il <strong>blocco ingressi duplicati</strong> attivo, salvo esigenze operative particolari.</li>
+  </ul>
+
+  <h2>15.3 Glossario</h2>
+  <table>
+    <thead><tr><th>Termine</th><th>Significato</th></tr></thead>
+    <tbody>
+      <tr><td>Iscritto attivo</td><td>Persona abilitata all'accesso in struttura. Se disattivato, la sua tessera non viene accettata allo scanner.</td></tr>
+      <tr><td>Piano a ingressi</td><td>Abbonamento con un numero prestabilito di crediti (ingressi). Ogni check-in scala 1 credito.</td></tr>
+      <tr><td>Piano a tempo</td><td>Abbonamento con accesso illimitato fino alla scadenza (durata in giorni).</td></tr>
+      <tr><td>Crediti residui</td><td>Ingressi ancora disponibili in un piano a ingressi.</td></tr>
+      <tr><td>Giorni di tolleranza</td><td>Giorni aggiuntivi dopo la scadenza in cui l'abbonamento resta utilizzabile.</td></tr>
+      <tr><td>Sospensione</td><td>Congelamento dell'abbonamento; nei piani a tempo la scadenza viene prorogata dei giorni di sospensione.</td></tr>
+      <tr><td>Lista d'attesa</td><td>Elenco di prenotati in eccesso rispetto alla capienza di una lezione; il primo viene promosso automaticamente se si libera un posto.</td></tr>
+      <tr><td>Capienza</td><td>Numero massimo di partecipanti a una lezione o posti di una sala.</td></tr>
+      <tr><td>Ticket medio</td><td>Incasso medio per pagamento nel periodo selezionato.</td></tr>
+      <tr><td>Occupazione</td><td>Rapporto tra posti prenotati e capienza delle lezioni, espresso in percentuale.</td></tr>
+      <tr><td>Registro attività</td><td>Storico automatico delle operazioni principali, incluso nel backup.</td></tr>
+      <tr><td>Backup JSON</td><td>File completo dei dati dell'app, compatibile tra iOS e Android.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================================================================ 16 GUIDA STUDENTE -->
+<section class="student-page">
+  <div class="student-hero">
+    <h1>Guida rapida per lo studente</h1>
+    <p>Mostra il QR della tua tessera in reception: registriamo il tuo ingresso in un secondo.</p>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <h3>1. Ricevi la tessera</h3>
+      <p>La reception ti invia la tua tessera personale con WhatsApp (su Android) oppure con uno screenshot del QR (su iOS). È un'immagine con il tuo nome, il codice tessera e il codice QR.</p>
+    </div>
+    <div class="card">
+      <h3>2. Conservala sul telefono</h3>
+      <p>Salva l'immagine nella galleria o tra i preferiti di WhatsApp. Puoi anche aggiungerla ai preferiti della fotocamera per ritrovarla subito all'ingresso.</p>
+    </div>
+    <div class="card">
+      <h3>3. Mostrala in reception</h3>
+      <p>Quando arrivi, apri l'immagine e mostra lo schermo alla reception. L'operatore inquadra il QR e registra l'ingresso.</p>
+    </div>
+    <div class="card">
+      <h3>4. Se non hai il telefono</h3>
+      <p>Comunica il tuo nome o il codice tessera alla reception: possiamo trovarti lo stesso e registrare l'ingresso manualmente.</p>
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <span class="label">Da ricordare</span>
+    <ul>
+      <li>Il QR è personale: non condividerlo con altri.</li>
+      <li>Se cambi numero o perdi il telefono, chiedi alla reception di generarti una nuova tessera.</li>
+      <li>Puoi usare la tessera solo se il tuo abbonamento è attivo o hai un ingresso singolo a disposizione.</li>
+      <li>La tessera non scade: funziona finché il tuo abbonamento è valido e il codice non viene cambiato.</li>
+      <li>I tuoi dati sono salvati solo sul dispositivo della struttura e non vengono condivisi con servizi esterni.</li>
+    </ul>
+  </div>
+
+  <div class="callout example">
+    <span class="label">Esempio</span>
+    <h3>Primo ingresso con la tessera</h3>
+    <p>Hai ricevuto su WhatsApp l'immagine con il tuo nome e il QR. Arrivi in palestra alle 18:45, apri la chat e tocchi l'immagine per ingrandirla. La reception apre lo scanner, inquadra il QR e sul suo schermo compare il tuo nome con l'abbonamento attivo. In un attimo l'ingresso è registrato e il credito viene scalato se hai un pacchetto a ingressi. Se il QR non si legge per un riflesso, basta dire il tuo nome o il codice tessera: lo troveremo comunque.</p>
+  </div>
+
+  <div class="footer-note">
+    <strong>Presenze Pro — Manuale d'uso</strong> · Edizione dicembre 2026 · Documento valido per l'app iOS (iOS 17+) e Android (8.0+).<br>
+    Questo manuale è parte del progetto Presenze Pro. Per l'installazione e la compilazione fai riferimento a <code>MAC_BUILD.md</code>, <code>ANDROID_BUILD.md</code> e <code>CI_SETUP.md</code>.
+  </div>
+</section>
+
+</body>
+</html>
