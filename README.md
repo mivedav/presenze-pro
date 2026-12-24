@@ -13,7 +13,7 @@ App nativa per la gestione di presenze, abbonamenti, ingressi e corsi di una att
 - **Excel (.xlsx)**: esportazione e importazione dell'elenco iscritti con tutti i dettagli (abbonamenti attivi, scadenze, accessi, pagamenti) ed esportazione dei corsi **per sede, per disciplina e per istruttore**.
 - Tessera QR dello studente **condivisibile via WhatsApp** (immagine badge con nome attività, nome iscritto, codice tessera e QR).
 
-> **Manuale utente (tutti gli utenti)**: **[MANUALE_UTENTE.pdf](MANUALE_UTENTE.pdf)** — guida stampabile in A4 con esempi pratici per titolare, reception, istruttori e studenti.
+> **Manuale utente (tutti gli utenti)**: **[MANUALE_UTENTE.pdf](MANUALE_UTENTE.pdf)** — guida stampabile in A4 con esempi pratici per titolare, reception, istruttori e studenti. Include l'**Appendice A** sull'aggiornamento Excel (export/import iscritti ed export corsi per sede, disciplina e istruttore).
 >
 > **Guide di compilazione**: iOS → **[MAC_BUILD.md](MAC_BUILD.md)**; Android → **[ANDROID_BUILD.md](ANDROID_BUILD.md)**.
 > Per pubblicare su GitHub e compilare automaticamente in cloud (GitHub Actions o Codemagic) vedi **[CI_SETUP.md](CI_SETUP.md)**.
@@ -104,7 +104,7 @@ Presenze/
 ├── MAC_BUILD.md                 # Guida al build su Mac
 ├── ANDROID_BUILD.md             # Guida al build Android e installazione APK
 ├── CI_SETUP.md                  # GitHub + GitHub Actions / Codemagic
-├── MANUALE_UTENTE.pdf           # Manuale d'uso stampabile (tutti gli utenti, esempi pratici)
+├── MANUALE_UTENTE.pdf           # Manuale d'uso stampabile (tutti gli utenti, esempi pratici, Appendice A Excel)
 ├── codemagic.yaml               # Workflow Codemagic (build, test, TestFlight)
 ├── .github/workflows/ci.yml     # Workflow GitHub Actions iOS
 ├── .github/workflows/android-ci.yml  # Workflow GitHub Actions Android
