@@ -1,5 +1,6 @@
 package com.presenzepro.app.services
 
+import com.presenzepro.app.app.AppSettings
 import com.presenzepro.app.core.now
 import com.presenzepro.app.data.AppDao
 import com.presenzepro.app.data.AuditLogEntity
@@ -26,17 +27,83 @@ import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.Base64
 
+data class BackupSettings(
+    val businessName: String,
+    val operatorName: String,
+    val leadDays: Int,
+    val lowCreditThreshold: Int,
+    val blockDuplicateCheckIn: Boolean,
+    val selectedLocationId: String?
+)
+
+data class BackupPreview(
+    val version: Int,
+    val exportedAt: String?,
+    val locations: Int,
+    val rooms: Int,
+    val members: Int,
+    val plans: Int,
+    val memberships: Int,
+    val checkIns: Int,
+    val payments: Int,
+    val courses: Int,
+    val sessions: Int,
+    val bookings: Int,
+    val instructors: Int,
+    val staff: Int,
+    val audits: Int,
+    val hasSettings: Boolean
+) {
+    val totalRecords: Int
+        get() = locations + rooms + members + plans + memberships + checkIns + payments +
+            courses + sessions + bookings + instructors + staff + audits
+
+    fun summaryText(): String = buildString {
+        appendLine("La configurazione contiene:")
+        appendLine("- $locations sedi, $rooms sale, $instructors istruttori, $staff operatori")
+        appendLine("- $members iscritti, $plans piani, $memberships abbonamenti")
+        appendLine("- $checkIns ingressi, $payments pagamenti, $courses corsi, $sessions lezioni")
+        appendLine("- $bookings prenotazioni, $audits voci di registro")
+        appendLine()
+        append("Importandola verranno sostituiti tutti i dati presenti su questo dispositivo. PIN, blocco app, biometria e permesso notifiche non vengono trasferiti.")
+    }
+}
+
+data class BackupImportResult(
+    val settings: BackupSettings?,
+    val locationIds: Set<String>
+)
+
+private data class ParsedBackup(
+    val preview: BackupPreview,
+    val locations: List<LocationEntity>,
+    val rooms: List<RoomEntity>,
+    val members: List<MemberEntity>,
+    val plans: List<MembershipPlanEntity>,
+    val memberships: List<MembershipEntity>,
+    val checkIns: List<CheckInEntity>,
+    val payments: List<PaymentEntity>,
+    val courses: List<CourseEntity>,
+    val sessions: List<CourseSessionEntity>,
+    val bookings: List<BookingEntity>,
+    val instructors: List<InstructorEntity>,
+    val staff: List<StaffUserEntity>,
+    val audits: List<AuditLogEntity>,
+    val settings: BackupSettings?
+)
+
 /**
- * Backup completo in JSON, nello stesso formato dell'app iOS (BackupPayload v1):
- * un backup esportato da iPhone può essere importato su Android e viceversa.
+ * Configurazione completa in JSON, nello stesso formato dell'app iOS (BackupPayload v2).
+ * I file v1 restano importabili; un file esportato da iPhone può essere importato su Android
+ * e viceversa.
  */
 object BackupService {
 
-    const val VERSION = 1
+    const val VERSION = 2
 
     // ------------------------------------------------------------------ export
 
-    suspend fun exportJson(dao: AppDao): String {
+    suspend fun exportJson(dao: AppDao, settings: AppSettings? = null): String {
         val root = JSONObject()
         root.put("version", VERSION)
         root.put("exportedAt", iso(now()))
@@ -54,23 +121,68 @@ object BackupService {
         root.put("instructors", JSONArray().apply { dao.instructors().forEach { put(instructorToJson(it)) } })
         root.put("staff", JSONArray().apply { dao.staff().forEach { put(staffToJson(it)) } })
         root.put("audits", JSONArray().apply { dao.audits().forEach { put(auditToJson(it)) } })
+        if (settings != null) {
+            root.put("settings", JSONObject().apply {
+                put("businessName", settings.businessName)
+                put("operatorName", settings.operatorName)
+                put("leadDays", settings.leadDays)
+                put("lowCreditThreshold", settings.lowCreditThreshold)
+                put("blockDuplicateCheckIn", settings.blockDuplicateCheckIn)
+                putOpt("selectedLocationID", settings.selectedLocationId)
+            })
+        }
         return root.toString(2)
     }
 
-    suspend fun exportData(dao: AppDao): ByteArray = exportJson(dao).toByteArray(Charsets.UTF_8)
+    suspend fun exportData(dao: AppDao, settings: AppSettings? = null): ByteArray =
+        exportJson(dao, settings).toByteArray(Charsets.UTF_8)
 
     // ------------------------------------------------------------------ import
 
+    /** Legge e valida il file senza modificare il database, per mostrare il riepilogo prima di importare. */
+    suspend fun preview(data: ByteArray): BackupPreview = parse(String(data, Charsets.UTF_8)).preview
+
     /**
-     * Importa un backup. L'intero JSON viene letto e validato PRIMA di cancellare i dati esistenti:
-     * un file non valido non tocca il database.
+     * Importa una configurazione completa. L'intero JSON viene letto e validato PRIMA di
+     * sostituire i dati; la sostituzione avviene in un'unica transazione Room, quindi un
+     * errore non lascia il database a metà.
      */
-    suspend fun importData(dao: AppDao, data: ByteArray) {
+    suspend fun importData(dao: AppDao, data: ByteArray): BackupImportResult =
         importJson(dao, String(data, Charsets.UTF_8))
+
+    suspend fun importJson(dao: AppDao, json: String): BackupImportResult {
+        val parsed = parse(json)
+        dao.replaceAll(
+            locations = parsed.locations,
+            rooms = parsed.rooms,
+            members = parsed.members,
+            plans = parsed.plans,
+            memberships = parsed.memberships,
+            checkIns = parsed.checkIns,
+            payments = parsed.payments,
+            courses = parsed.courses,
+            sessions = parsed.sessions,
+            bookings = parsed.bookings,
+            instructors = parsed.instructors,
+            staff = parsed.staff,
+            audits = parsed.audits
+        )
+        return BackupImportResult(
+            settings = parsed.settings,
+            locationIds = parsed.locations.map { it.id }.toSet()
+        )
     }
 
-    suspend fun importJson(dao: AppDao, json: String) {
+    private fun parse(json: String): ParsedBackup {
         val root = JSONObject(json)
+        val version = if (root.has("version") && !root.isNull("version")) root.getInt("version") else 1
+        require(version in 1..VERSION) {
+            if (version > VERSION) {
+                "File creato da una versione più recente dell'app (versione ${version})."
+            } else {
+                "Versione della configurazione non supportata (${version})."
+            }
+        }
 
         val locations = root.optJSONArray("locations").mapObjects { locationFromJson(it) }
         val rooms = root.optJSONArray("rooms").mapObjects { roomFromJson(it) }
@@ -86,21 +198,57 @@ object BackupService {
         val staff = root.optJSONArray("staff").mapObjects { staffFromJson(it) }
         val audits = root.optJSONArray("audits").mapObjects { auditFromJson(it) }
 
-        clearAll(dao)
+        val settings = if (root.has("settings") && !root.isNull("settings")) {
+            val raw = root.getJSONObject("settings")
+            val locationId = raw.idOrNull("selectedLocationID")
+                ?.takeIf { id -> locations.any { it.id == id } }
+            BackupSettings(
+                businessName = raw.optString("businessName", ""),
+                operatorName = raw.optString("operatorName", "").ifBlank { "Titolare" },
+                leadDays = raw.optInt("leadDays", 7).coerceIn(1, 30),
+                lowCreditThreshold = raw.optInt("lowCreditThreshold", 2).coerceIn(0, 10),
+                blockDuplicateCheckIn = raw.optBoolean("blockDuplicateCheckIn", true),
+                selectedLocationId = locationId
+            )
+        } else {
+            null
+        }
 
-        if (locations.isNotEmpty()) dao.upsertLocations(locations)
-        if (rooms.isNotEmpty()) dao.upsertRooms(rooms)
-        if (members.isNotEmpty()) dao.upsertMembers(members)
-        if (plans.isNotEmpty()) dao.upsertPlans(plans)
-        if (memberships.isNotEmpty()) dao.upsertMemberships(memberships)
-        if (courses.isNotEmpty()) dao.upsertCourses(courses)
-        if (instructors.isNotEmpty()) dao.upsertInstructors(instructors)
-        if (sessions.isNotEmpty()) dao.upsertSessions(sessions)
-        if (bookings.isNotEmpty()) dao.upsertBookings(bookings)
-        if (checkIns.isNotEmpty()) dao.upsertCheckIns(checkIns)
-        if (payments.isNotEmpty()) dao.upsertPayments(payments)
-        if (staff.isNotEmpty()) dao.upsertStaffList(staff)
-        if (audits.isNotEmpty()) dao.upsertAudits(audits)
+        val preview = BackupPreview(
+            version = version,
+            exportedAt = if (root.has("exportedAt") && !root.isNull("exportedAt")) root.optString("exportedAt") else null,
+            locations = locations.size,
+            rooms = rooms.size,
+            members = members.size,
+            plans = plans.size,
+            memberships = memberships.size,
+            checkIns = checkIns.size,
+            payments = payments.size,
+            courses = courses.size,
+            sessions = sessions.size,
+            bookings = bookings.size,
+            instructors = instructors.size,
+            staff = staff.size,
+            audits = audits.size,
+            hasSettings = settings != null
+        )
+        return ParsedBackup(
+            preview = preview,
+            locations = locations,
+            rooms = rooms,
+            members = members,
+            plans = plans,
+            memberships = memberships,
+            checkIns = checkIns,
+            payments = payments,
+            courses = courses,
+            sessions = sessions,
+            bookings = bookings,
+            instructors = instructors,
+            staff = staff,
+            audits = audits,
+            settings = settings
+        )
     }
 
     /** Cancella tutti i dati, entità per entità (come la correzione applicata su iOS). */

@@ -9,11 +9,11 @@ App nativa per la gestione di presenze, abbonamenti, ingressi e corsi di una att
 - **Solo dati locali** sul dispositivo: nessun server, nessun account, nessun tracciamento. L'app Android non ha nemmeno il permesso `INTERNET`.
 - iOS senza dipendenze esterne (SwiftUI, SwiftData, Charts, VisionKit, LocalAuthentication, UserNotifications, CoreImage, PDFKit/UIKit); Android con AndroidX/Compose/Room/CameraX/ML Kit (scansione QR offline) e ZXing.
 - Target **iOS 17+** universale iPhone + iPad; **Android 8.0+ (API 26+)**, compile/target SDK 36.
-- Backup JSON **compatibile tra iOS e Android** (esporta da un telefono, importa sull'altro).
+- **Configurazione completa JSON versione 2 compatibile tra iOS e Android**: esporta da un telefono e importa sull'altro sedi, istruttori, staff, iscritti, abbonamenti, ingressi, pagamenti, corsi, prenotazioni e preferenze portabili; anteprima con riepilogo e conferma prima di sostituire i dati, importazione atomica, compatibilità con i file versione 1. Importabile anche dal primo passaggio dell'onboarding.
 - **Excel (.xlsx)**: esportazione e importazione dell'elenco iscritti con tutti i dettagli (abbonamenti attivi, scadenze, accessi, pagamenti) ed esportazione dei corsi **per sede, per disciplina e per istruttore**.
 - Tessera QR dello studente **condivisibile via WhatsApp** (immagine badge con nome attività, nome iscritto, codice tessera e QR).
 
-> **Manuale utente (tutti gli utenti)**: **[MANUALE_UTENTE.pdf](MANUALE_UTENTE.pdf)** — guida stampabile in A4 con esempi pratici per titolare, reception, istruttori e studenti. Include l'**Appendice A** sull'aggiornamento Excel (export/import iscritti ed export corsi per sede, disciplina e istruttore).
+> **Manuale utente (tutti gli utenti)**: **[MANUALE_UTENTE.pdf](MANUALE_UTENTE.pdf)** — guida stampabile in A4 con esempi pratici per titolare, reception, istruttori e studenti. Include l'**Appendice A** sull'aggiornamento Excel (export/import iscritti ed export corsi per sede, disciplina e istruttore) e l'**Appendice B** sulle novità della versione **1.0.3** (configurazione completa tra dispositivi e Dashboard interattiva).
 >
 > **Guide di compilazione**: iOS → **[MAC_BUILD.md](MAC_BUILD.md)**; Android → **[ANDROID_BUILD.md](ANDROID_BUILD.md)**.
 > Per pubblicare su GitHub e compilare automaticamente in cloud (GitHub Actions o Codemagic) vedi **[CI_SETUP.md](CI_SETUP.md)**.
@@ -24,6 +24,7 @@ App nativa per la gestione di presenze, abbonamenti, ingressi e corsi di una att
 
 ### Dashboard
 - KPI in tempo reale: incasso di oggi, ingressi di oggi, abbonamenti attivi, abbonamenti in scadenza.
+- **Schede KPI e grafico incassi cliccabili** (con freccia): aprono l'elenco di dettaglio con gli stessi filtri della Dashboard. Incassi: iscritto o ospite, importo, tipo, metodo, data/ora, sede, ricevuta. Ingressi: chi è entrato, orario, tipo, operatore, sede, importo e note. Abbonamenti attivi/in scadenza: iscritto, piano, ingressi residui, scadenza, stato e sede. Le righe collegate a un iscritto aprono la sua scheda.
 - Grafico incassi degli ultimi 7 giorni (Swift Charts).
 - Avvisi su abbonamenti in scadenza e crediti in esaurimento, con accesso diretto alla scheda iscritto.
 - Lezioni di oggi e azioni rapide: nuovo iscritto, ingresso singolo, nuovo abbonamento.
@@ -80,7 +81,7 @@ App nativa per la gestione di presenze, abbonamenti, ingressi e corsi di una att
 - Staff e ruoli (titolare, reception, istruttore).
 - Notifiche locali per scadenza abbonamenti (preavviso configurabile) e crediti bassi.
 - Blocco app con **PIN a 4 cifre** salvato come hash SHA-256 nel Portachiavi e sblocco con **Face ID / Touch ID**.
-- **Backup completo** in JSON (esporta/importa) e azzeramento dati.
+- **Configurazione e dati**: esporta/importa configurazione completa JSON v2 (sedi, sale, istruttori, staff, iscritti, piani, abbonamenti, ingressi, pagamenti, corsi, prenotazioni, registro attività e preferenze portabili: nome attività, operatore, preavviso scadenza, soglia crediti bassi, blocco duplicati e sede selezionata). Prima di importare viene mostrato un riepilogo con i conteggi e una conferma; l'importazione valida tutto il file e sostituisce i dati in un'unica operazione. PIN, blocco app, biometria, permesso notifiche e dati dimostrativi restano sul dispositivo. Azzeramento dati.
 - Caricamento **dati dimostrativi** (2 sedi, 4 sale, 3 istruttori, 4 piani, 12 iscritti, abbonamenti, pagamenti, ingressi, 5 corsi con lezioni e prenotazioni).
 - Registro attività (audit log) di check-in, vendite, sospensioni e modifiche.
 
@@ -104,9 +105,9 @@ Presenze/
 ├── MAC_BUILD.md                 # Guida al build su Mac
 ├── ANDROID_BUILD.md             # Guida al build Android e installazione APK
 ├── CI_SETUP.md                  # GitHub + GitHub Actions / Codemagic
-├── MANUALE_UTENTE.pdf           # Manuale d'uso stampabile (tutti gli utenti, esempi pratici, Appendice A Excel)
+├── MANUALE_UTENTE.pdf           # Manuale d'uso stampabile (tutti gli utenti, esempi pratici, Appendici A e B)
 ├── codemagic.yaml               # Workflow Codemagic (build, test, TestFlight)
-├── .github/workflows/ci.yml     # Workflow GitHub Actions iOS
+├── .github/workflows/ci.yml     # Workflow iOS (solo avvio manuale)
 ├── .github/workflows/android-ci.yml  # Workflow GitHub Actions Android
 ├── README.md
 ├── android/                     # App Android nativa (Kotlin + Compose + Room)
@@ -126,13 +127,14 @@ Presenze/
 │           │   ├── services/    # Check-in, abbonamenti, corsi, report, PDF, backup, notifiche
 │           │   └── ui/          # Tema, componenti Compose, schermate
 │           ├── main/res/        # Icone, temi, FileProvider
-│           └── test/java/       # Test JUnit/Robolectric (46 test)
+│           └── test/java/       # Test JUnit/Robolectric (50 test)
 ├── Presenze/
 │   ├── App/
 │   │   ├── PresenzeApp.swift    # Entry point, ModelContainer SwiftData
 │   │   ├── AppState.swift       # Preferenze, PIN, toast, blocco app
 │   │   └── RootView.swift       # Onboarding / blocco / tab principali
 │   ├── Core/
+│   │   ├── AppInfo.swift        # Nome, versione e build mostrati nell'app
 │   │   ├── Theme.swift          # Palette e colori di stato
 │   │   ├── Extensions.swift     # Formattazione euro/date, helper
 │   │   ├── Components.swift     # Componenti UI riutilizzabili
@@ -161,7 +163,7 @@ Presenze/
 │   │   └── AppError.swift       # Errori localizzati + AuditService
 │   ├── Features/
 │   │   ├── Onboarding/          # OnboardingView, LockView
-│   │   ├── Dashboard/
+│   │   ├── Dashboard/           # DashboardView, DashboardDetailView (dettagli KPI cliccabili)
 │   │   ├── CheckIn/             # CheckInView, CheckInSheet, SellViews, ScannerView
 │   │   ├── Members/             # MembersView, MemberDetailView, MemberFormView, MemberPickerSheet
 │   │   ├── Subscriptions/       # PlansView, MembershipsView
@@ -179,7 +181,7 @@ Presenze/
 
 ## Primo avvio
 
-1. **Onboarding** in due passaggi: nome attività, prima sede, città, prezzo ingresso singolo; poi PIN (opzionale ma consigliato), Face ID/Touch ID, notifiche e dati dimostrativi.
+1. **Onboarding** in due passaggi: nome attività, prima sede, città, prezzo ingresso singolo; poi PIN (opzionale ma consigliato), Face ID/Touch ID, notifiche e dati dimostrativi. Nel primo passaggio puoi toccare **Importa configurazione** per ripristinare subito un file esportato da un altro dispositivo.
 2. Alla fine dell'onboarding viene creata la prima sede e, se selezionato, caricato il dataset dimostrativo.
 3. L'app si blocca con PIN/biometria quando torna in background e all'apertura.
 
@@ -208,7 +210,7 @@ Per ripartire da zero: **Altro → Impostazioni → Azzera tutti i dati**.
 - Tutti i dati sono salvati in un database **SwiftData locale** sul dispositivo.
 - Il PIN non è mai salvato in chiaro: viene memorizzato solo l'hash SHA-256 nel **Portachiavi** (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`).
 - Non vengono effettuate richieste di rete.
-- Il backup JSON include l'intero database (esclusi PIN e preferenze locali) e può essere esportato/importato da **Impostazioni → Backup e dati**.
+- La **configurazione completa JSON (versione 2)** include l'intero database (sedi, sale, istruttori, staff, iscritti, piani, abbonamenti, ingressi, pagamenti, corsi, lezioni, prenotazioni, registro attività) e le preferenze portabili (nome attività, operatore, preavviso scadenza, soglia crediti bassi, blocco ingressi duplicati, sede selezionata). Si esporta/importa da **Impostazioni → Configurazione e dati** oppure dall'onboarding; prima dell'importazione viene mostrato un riepilogo e l'operazione è atomica. PIN, blocco app, biometria, permesso notifiche e dati dimostrativi non vengono trasferiti.
 - Le ricevute, i report PDF e i file Excel sono generati localmente e condivisi tramite il foglio di condivisione del dispositivo; nessun dato viene inviato in rete.
 
 > **Nota fiscale**: le ricevute generate sono documenti interni di cortesia ("Ricevuta interna non valida ai fini fiscali"). Per la normativa fiscale italiana (corrispettivi elettronici, fatturazione) utilizzare i canali previsti.
@@ -220,7 +222,7 @@ Per ripartire da zero: **Altro → Impostazioni → Azzera tutti i dati**.
 La cartella `android/` contiene l'app nativa Android con parità funzionale rispetto all'iOS:
 
 - **Stack**: Kotlin, Jetpack Compose (Material 3), Room, CameraX + ML Kit barcode scanning (offline), ZXing, WorkManager, BiometricPrompt, PDF `PdfDocument`.
-- **Sicurezza**: nessun permesso `INTERNET`; PIN salvato come hash cifrato con Android Keystore; blocco con PIN o impronta/volto; backup JSON compatibile con iOS.
+- **Sicurezza**: nessun permesso `INTERNET`; PIN salvato come hash cifrato con Android Keystore; blocco con PIN o impronta/volto; configurazione completa JSON v2 compatibile con iOS (esportabile da Impostazioni o importabile dall'onboarding con anteprima e conferma).
 - **QR e WhatsApp**: dalla scheda dell'iscritto si genera la tessera QR (badge PNG) e la si invia via WhatsApp con didascalia pronta, oppure la si salva in galleria. In reception l'operatore la scansiona da **Check-in → scanner QR**.
 - **Installazione**: nessun Play Store, si installa l'APK di debug direttamente sul proprio telefono. Istruzioni complete in **[ANDROID_BUILD.md](ANDROID_BUILD.md)**.
 
@@ -228,7 +230,7 @@ La cartella `android/` contiene l'app nativa Android con parità funzionale risp
 
 ## Compilazione in cloud (GitHub Actions / Codemagic)
 
-- **GitHub Actions (iOS)**: `.github/workflows/ci.yml` genera il progetto con XcodeGen, compila per simulatore e dispositivo (senza firma) ed esegue i test su un runner macOS. Nessun segreto richiesto.
+- **GitHub Actions (iOS)**: `.github/workflows/ci.yml` genera il progetto con XcodeGen, compila per simulatore e dispositivo (senza firma) ed esegue i test su un runner macOS. Il workflow è avviabile **solo manualmente** (`workflow_dispatch`) per non compilare iOS a ogni push. Nessun segreto richiesto.
 - **GitHub Actions (Android)**: `.github/workflows/android-ci.yml` esegue i test unitari, compila l'APK di debug e lo pubblica come artifact `presenze-pro-android-debug` su un runner Ubuntu. Nessun segreto richiesto.
 - **Codemagic**: `codemagic.yaml` contiene il workflow `ios-ci` (build + test) e il workflow opzionale `ios-testflight` per firmare e pubblicare su TestFlight.
 
@@ -240,7 +242,7 @@ Istruzioni complete, comandi per il primo push e configurazione della firma: **[
 
 ### Android
 
-I test unitari Android (JUnit 4 + Robolectric, database Room in memoria) replicano gli stessi 46 casi dell'app iOS:
+I test unitari Android (JUnit 4 + Robolectric, database Room in memoria) replicano gli stessi 50 casi dell'app iOS:
 
 ```powershell
 cd android
@@ -251,7 +253,7 @@ cd android
 - `SubscriptionServiceTests` (9): vendita, scadenze, giorni di grazia, avvisi di scadenza, sospensione/riattivazione con proroga, annullamento, scelta miglior abbonamento.
 - `SchedulingServiceTests` (8): generazione lezioni, conflitti sala/istruttore, capienza e lista d'attesa con promozione, sovrapposizione iscritto, presenze/assenze, lezione annullata.
 - `ReportingServiceTests` (5): filtri, totali, ticket medio, ripartizione per metodo e sede, andamento giornaliero, conteggio ingressi, occupazione.
-- `BackupServiceTests` (2): round-trip esporta/importa e rifiuto di file non validi senza toccare i dati esistenti.
+- `BackupServiceTests` (6): round-trip esporta/importa, rifiuto di file non validi senza toccare i dati esistenti, export/preview/sostituzione atomica con preferenze v2, compatibilità file v1, rifiuto di versioni future, validazione delle preferenze importate (sede, soglie, operatore).
 - `XlsxArchiveTests` (4): scrittura/lettura tabelle, valori vuoti e caratteri speciali, sharedStrings e tipi Excel, errori in italiano su file non validi.
 - `MemberExcelServiceTests` (8): export completo con tutti i fogli e dettagli, import con creazione di iscritto/piano/abbonamento e audit, aggiornamento idempotente, round-trip senza duplicati, ricerca per codice fiscale/email, atomicità su righe non valide, duplicati e intestazioni mancanti.
 - `CourseExcelServiceTests` (2): export per sede con statistiche e riepilogo, export per disciplina e per istruttore.
@@ -264,7 +266,7 @@ I test unitari usano uno store SwiftData in memoria e coprono:
 - `SubscriptionServiceTests`: vendita, scadenze, giorni di grazia, avvisi di scadenza, sospensione/riattivazione con proroga, annullamento, scelta miglior abbonamento.
 - `SchedulingServiceTests`: generazione lezioni, conflitti sala/istruttore, capienza e lista d'attesa con promozione, sovrapposizione iscritto, presenze/assenze.
 - `ReportingServiceTests`: filtri, totali, ticket medio, ripartizione per metodo e sede, andamento giornaliero, conteggio ingressi, occupazione.
-- `BackupServiceTests`: round-trip esporta/importa e rifiuto di file non validi.
+- `BackupServiceTests`: round-trip esporta/importa, rifiuto di file non validi, export/preview/sostituzione atomica con preferenze v2, compatibilità file v1, rifiuto di versioni future, validazione delle preferenze importate.
 - `XlsxArchiveTests`: scrittura/lettura tabelle, sharedStrings e tipi Excel, errori in italiano su file non validi.
 - `MemberExcelServiceTests`: export completo, import con piani/abbonamenti, aggiornamento idempotente, round-trip, atomicità e validazione.
 - `CourseExcelServiceTests`: export corsi per sede, disciplina e istruttore con riepilogo.

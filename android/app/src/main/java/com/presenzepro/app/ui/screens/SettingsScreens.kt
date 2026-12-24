@@ -70,6 +70,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.presenzepro.app.app.AppInfo
 import com.presenzepro.app.app.AppSettings
 import com.presenzepro.app.app.BiometricAuth
 import com.presenzepro.app.app.PresenzeViewModel
@@ -87,6 +88,7 @@ import com.presenzepro.app.domain.ToastStyle
 import com.presenzepro.app.domain.fullAddress
 import com.presenzepro.app.domain.fullName
 import com.presenzepro.app.services.AuditService
+import com.presenzepro.app.services.BackupPreview
 import com.presenzepro.app.services.BackupService
 import com.presenzepro.app.services.NotificationService
 import com.presenzepro.app.services.SeedData
@@ -119,6 +121,8 @@ private fun backupTimestamp(millis: Long): String =
         .withZone(ZoneId.systemDefault())
         .format(Instant.ofEpochMilli(millis))
 
+internal data class PendingConfigImport(val bytes: ByteArray, val preview: BackupPreview)
+
 @Composable
 fun SettingsScreen(
     vm: PresenzeViewModel,
@@ -135,6 +139,7 @@ fun SettingsScreen(
     var showDemoConfirm by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var infoMessage by remember { mutableStateOf<String?>(null) }
+    var pendingImport by remember { mutableStateOf<PendingConfigImport?>(null) }
     val biometricAvailable = remember { BiometricAuth.isAvailable(context) }
     val biometryName = remember { BiometricAuth.biometryName(context) }
 
@@ -154,23 +159,17 @@ fun SettingsScreen(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) {
-            vm.launch {
-                try {
+            vm.launch(
+                block = {
                     val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
                     if (bytes == null) {
                         errorMessage = "Impossibile leggere il file selezionato."
                     } else {
-                        BackupService.importData(vm.dao, bytes)
-                        if (vm.dao.locations().isEmpty()) {
-                            SeedData.seedIfNeeded(vm.dao, vm.stateStore)
-                        }
-                        vm.rescheduleNotifications()
-                        infoMessage = "Backup importato correttamente."
+                        pendingImport = PendingConfigImport(bytes, BackupService.preview(bytes))
                     }
-                } catch (e: Exception) {
-                    errorMessage = "Backup non valido: ${e.message ?: "file non riconosciuto"}"
-                }
-            }
+                },
+                onError = { errorMessage = "Configurazione non valida: $it" }
+            )
         }
     }
 
@@ -342,34 +341,34 @@ fun SettingsScreen(
                 }
             }
 
-            // Backup e dati
-            SectionTitle("Backup e dati")
+            // Configurazione e dati
+            SectionTitle("Configurazione e dati")
             AppCard {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SecondaryButton(
-                        text = "Esporta backup completo",
+                        text = "Esporta configurazione completa",
                         icon = Icons.Default.Upload,
                         onClick = {
                             vm.launch(
                                 block = {
-                                    val json = BackupService.exportJson(vm.dao)
+                                    val json = BackupService.exportJson(vm.dao, vm.stateStore.state.value)
                                     AuditService.log(
                                         vm.dao,
                                         action = AuditActions.BACKUP_EXPORT,
-                                        details = "Backup JSON",
+                                        details = "Configurazione JSON v${BackupService.VERSION}",
                                         actor = settings.operatorName
                                     )
                                     val stamp = backupTimestamp(now())
-                                    val name = "presenzepro-backup-$stamp.json"
+                                    val name = "presenzepro-configurazione-$stamp.json"
                                     val uri = ShareManager.writeSharedFile(context, name, json.toByteArray(Charsets.UTF_8))
-                                    ShareManager.shareFile(context, uri, "application/json", "Esporta backup")
+                                    ShareManager.shareFile(context, uri, "application/json", "Esporta configurazione")
                                 },
-                                onError = { errorMessage = "Impossibile creare il file di backup: $it" }
+                                onError = { errorMessage = "Impossibile creare il file di configurazione: $it" }
                             )
                         }
                     )
                     SecondaryButton(
-                        text = "Importa backup",
+                        text = "Importa configurazione",
                         icon = Icons.Default.Download,
                         onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }
                     )
@@ -384,7 +383,7 @@ fun SettingsScreen(
                         onClick = { showResetConfirm = true }
                     )
                     Text(
-                        "Il backup include sedi, iscritti, abbonamenti, ingressi, pagamenti, corsi e registro attività. Conservalo in un luogo sicuro.",
+                        "Il file di configurazione include sedi, sale, istruttori, staff, iscritti, piani, abbonamenti, ingressi, pagamenti, corsi, prenotazioni, registro attività e preferenze dell'attività. PIN, blocco app, biometria e permesso notifiche restano sul dispositivo. Conservalo in un luogo sicuro.",
                         fontSize = 12.sp,
                         color = AppTheme.secondaryText
                     )
@@ -395,7 +394,8 @@ fun SettingsScreen(
             SectionTitle("Informazioni")
             AppCard {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    InfoRow(Icons.Default.Info, "App", "Presenze Pro")
+                    InfoRow(Icons.Default.Info, "App", AppInfo.NAME)
+                    InfoRow(Icons.Default.CheckCircle, "Versione", "${AppInfo.VERSION} (build ${AppInfo.BUILD})")
                     InfoRow(Icons.Default.CheckCircle, "Archiviazione", "Locale sul dispositivo")
                     InfoRow(Icons.Default.Lock, "Privacy", "Nessun dato inviato online")
                 }
@@ -444,6 +444,40 @@ fun SettingsScreen(
                 showDemoConfirm = false
             },
             onDismiss = { showDemoConfirm = false }
+        )
+    }
+
+    pendingImport?.let { pending ->
+        ConfirmDialog(
+            title = "Importare la configurazione?",
+            message = pending.preview.summaryText(),
+            confirmText = "Sostituisci e importa",
+            destructive = true,
+            onConfirm = {
+                pendingImport = null
+                vm.launch(
+                    block = {
+                        val result = BackupService.importData(vm.dao, pending.bytes)
+                        vm.applyImportedConfiguration(result)
+                        AuditService.log(
+                            vm.dao,
+                            action = AuditActions.BACKUP_IMPORT,
+                            details = "Configurazione JSON v${pending.preview.version}",
+                            actor = vm.stateStore.state.value.operatorName
+                        )
+                        if (vm.dao.locations().isEmpty()) {
+                            SeedData.seedIfNeeded(vm.dao, vm.stateStore)
+                        } else {
+                            // Una configurazione importata sostituisce i dati: eventuali demo non vanno ricaricati.
+                            vm.stateStore.setDemoSeedDone(true)
+                        }
+                        vm.rescheduleNotifications()
+                        infoMessage = "Configurazione importata: ${pending.preview.locations} sedi, ${pending.preview.members} iscritti, ${pending.preview.memberships} abbonamenti."
+                    },
+                    onError = { errorMessage = "Importazione non riuscita: $it" }
+                )
+            },
+            onDismiss = { pendingImport = null }
         )
     }
 

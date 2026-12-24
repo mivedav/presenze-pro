@@ -22,7 +22,7 @@ enum BiometricAuth {
         }
     }
 
-    static func authenticate(reason: String = "Sblocca Presenze Pro") async -> Bool {
+    static func authenticate(reason: String = "Sblocca \(AppInfo.name)") async -> Bool {
         let context = LAContext()
         var error: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else {

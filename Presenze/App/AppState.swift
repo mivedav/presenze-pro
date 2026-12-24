@@ -98,12 +98,31 @@ final class AppState: ObservableObject {
     }
 
     var displayBusinessName: String {
-        businessName.trimmed.isEmpty ? "Presenze Pro" : businessName
+        businessName.trimmed.isEmpty ? AppInfo.name : businessName
     }
 
     func completeOnboarding() {
         onboardingCompleted = true
         isLocked = false
+    }
+
+    /// Applica le preferenze portabili arrivate da una configurazione importata.
+    /// Non tocca PIN, blocco app, biometria e permesso notifiche.
+    func applyImportedConfiguration(_ result: BackupImportResult, completeOnboarding: Bool = false) {
+        if let imported = result.settings {
+            businessName = imported.businessName
+            operatorName = imported.operatorName.trimmed.isEmpty ? "Titolare" : imported.operatorName
+            leadDays = min(max(imported.leadDays, 1), 30)
+            lowCreditThreshold = min(max(imported.lowCreditThreshold, 0), 10)
+            blockDuplicateCheckIn = imported.blockDuplicateCheckIn
+        }
+        demoDataEnabled = false
+        demoSeedDone = true
+        let requested = result.settings?.selectedLocationID ?? selectedLocationID
+        selectedLocationID = requested.flatMap { result.locationIDs.contains($0) ? $0 : nil }
+        if completeOnboarding {
+            self.completeOnboarding()
+        }
     }
 
     func setPin(_ pin: String) {

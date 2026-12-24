@@ -5,6 +5,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
+import com.presenzepro.app.app.AppInfo
 import com.presenzepro.app.core.euro
 import com.presenzepro.app.core.now
 import com.presenzepro.app.core.shortDate
@@ -137,7 +138,7 @@ object PdfService {
         page.text("Totale", 14f, DARK, bold = true, spacingAfter = 4f)
         page.text(payment.amount.euro(), 28f, BRAND, bold = true, spacingAfter = 30f)
         page.y = PAGE_HEIGHT - MARGIN - 54f
-        page.text("Documento generato da Presenze Pro.", 10f, GRAY, spacingAfter = 4f)
+        page.text("Documento generato da ${AppInfo.NAME}.", 10f, GRAY, spacingAfter = 4f)
         page.text("Ricevuta interna non valida ai fini fiscali.", 10f, GRAY)
     }
 
@@ -171,7 +172,7 @@ object PdfService {
             page.text("${item.amount.euro()} · ${item.count} pagamenti", 15f, spacingAfter = 10f)
         }
         page.text(
-            "Report generato da Presenze Pro il ${now().shortDate()} alle ${now().shortTime()}.",
+            "Report generato da ${AppInfo.NAME} il ${now().shortDate()} alle ${now().shortTime()}.",
             10f,
             GRAY,
             spacingAfter = 0f

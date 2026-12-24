@@ -109,34 +109,61 @@ struct DashboardView: View {
             columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)],
             spacing: 12
         ) {
-            StatCard(
-                title: "Incasso oggi",
-                value: todayRevenue.euro,
-                subtitle: "\(todayPayments.count) pagamenti",
-                icon: "eurosign.circle",
-                tint: AppTheme.success
-            )
-            StatCard(
-                title: "Ingressi oggi",
-                value: "\(todayCheckIns.count)",
-                subtitle: "Registrati in reception",
-                icon: "checkmark.circle",
-                tint: AppTheme.info
-            )
-            StatCard(
-                title: "Abbonamenti attivi",
-                value: "\(activeMemberships.count)",
-                subtitle: "In tutte le sedi",
-                icon: "person.2",
-                tint: AppTheme.brand
-            )
-            StatCard(
-                title: "In scadenza",
-                value: "\(expiringMemberships.count)",
-                subtitle: "Entro \(app.leadDays) giorni",
-                icon: "clock.badge.exclamationmark",
-                tint: AppTheme.warning
-            )
+            NavigationLink {
+                DashboardDetailView(kind: .todayPayments)
+            } label: {
+                StatCard(
+                    title: "Incasso oggi",
+                    value: todayRevenue.euro,
+                    subtitle: "\(todayPayments.count) pagamenti",
+                    icon: "eurosign.circle",
+                    tint: AppTheme.success,
+                    showsChevron: true
+                )
+            }
+            .buttonStyle(.plain)
+
+            NavigationLink {
+                DashboardDetailView(kind: .todayCheckIns)
+            } label: {
+                StatCard(
+                    title: "Ingressi oggi",
+                    value: "\(todayCheckIns.count)",
+                    subtitle: "Registrati in reception",
+                    icon: "checkmark.circle",
+                    tint: AppTheme.info,
+                    showsChevron: true
+                )
+            }
+            .buttonStyle(.plain)
+
+            NavigationLink {
+                DashboardDetailView(kind: .activeMemberships)
+            } label: {
+                StatCard(
+                    title: "Abbonamenti attivi",
+                    value: "\(activeMemberships.count)",
+                    subtitle: "In tutte le sedi",
+                    icon: "person.2",
+                    tint: AppTheme.brand,
+                    showsChevron: true
+                )
+            }
+            .buttonStyle(.plain)
+
+            NavigationLink {
+                DashboardDetailView(kind: .expiringMemberships)
+            } label: {
+                StatCard(
+                    title: "In scadenza",
+                    value: "\(expiringMemberships.count)",
+                    subtitle: "Entro \(app.leadDays) giorni",
+                    icon: "clock.badge.exclamationmark",
+                    tint: AppTheme.warning,
+                    showsChevron: true
+                )
+            }
+            .buttonStyle(.plain)
         }
     }
 
@@ -204,39 +231,47 @@ struct DashboardView: View {
     }
 
     private var revenueCard: some View {
-        AppCard {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text("Incassi ultimi 7 giorni")
-                        .font(.headline)
-                    Spacer()
-                    Text(sevenDayRevenue.euro)
-                        .font(.subheadline.weight(.bold))
-                        .foregroundStyle(AppTheme.brand)
-                }
-
-                Chart(sevenDayData) { item in
-                    BarMark(
-                        x: .value("Giorno", item.date, unit: .day),
-                        y: .value("Incasso", item.amount)
-                    )
-                    .foregroundStyle(AppTheme.brand.gradient)
-                    .cornerRadius(4)
-                }
-                .frame(height: 160)
-                .chartXAxis {
-                    AxisMarks(values: .stride(by: .day)) { _ in
-                        AxisValueLabel(format: .dateTime.day().month())
+        NavigationLink {
+            DashboardDetailView(kind: .sevenDayPayments)
+        } label: {
+            AppCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 6) {
+                        Text("Incassi ultimi 7 giorni")
+                            .font(.headline)
+                        Spacer()
+                        Text(sevenDayRevenue.euro)
+                            .font(.subheadline.weight(.bold))
+                            .foregroundStyle(AppTheme.brand)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.tertiary)
                     }
-                }
-                .chartYAxis {
-                    AxisMarks(position: .leading) { _ in
-                        AxisGridLine()
-                        AxisTick()
+
+                    Chart(sevenDayData) { item in
+                        BarMark(
+                            x: .value("Giorno", item.date, unit: .day),
+                            y: .value("Incasso", item.amount)
+                        )
+                        .foregroundStyle(AppTheme.brand.gradient)
+                        .cornerRadius(4)
+                    }
+                    .frame(height: 160)
+                    .chartXAxis {
+                        AxisMarks(values: .stride(by: .day)) { _ in
+                            AxisValueLabel(format: .dateTime.day().month())
+                        }
+                    }
+                    .chartYAxis {
+                        AxisMarks(position: .leading) { _ in
+                            AxisGridLine()
+                            AxisTick()
+                        }
                     }
                 }
             }
         }
+        .buttonStyle(.plain)
     }
 
     private var sessionsCard: some View {

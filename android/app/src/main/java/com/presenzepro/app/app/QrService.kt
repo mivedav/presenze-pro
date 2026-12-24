@@ -68,7 +68,7 @@ object QrService {
         canvas.drawRect(0f, 0f, width.toFloat(), 230f, fillPaint(BRAND))
         canvas.drawRect(0f, 224f, width.toFloat(), 230f, fillPaint(ACCENT))
 
-        val headerTitle = fitText(businessName.trim().ifEmpty { "Presenze Pro" }, 60f, 44f, 936f, bold = true)
+        val headerTitle = fitText(businessName.trim().ifEmpty { AppInfo.NAME }, 60f, 44f, 936f, bold = true)
         drawCentered(canvas, headerTitle, 105f, 60f, Color.WHITE, bold = true, maxWidth = 960f)
         if (!locationName.isNullOrBlank()) {
             drawCentered(
@@ -108,7 +108,7 @@ object QrService {
 
         // Footer
         canvas.drawRect(0f, height - 110f, width.toFloat(), height.toFloat(), fillPaint(BRAND_DARK))
-        drawCentered(canvas, "Presenze Pro", height - 42f, 30f, Color.WHITE, bold = true, maxWidth = 900f)
+        drawCentered(canvas, AppInfo.NAME, height - 42f, 30f, Color.WHITE, bold = true, maxWidth = 900f)
 
         return bitmap
     }

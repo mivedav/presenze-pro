@@ -59,7 +59,7 @@ cd android
 
 Risultato: **`android/app/build/outputs/apk/debug/app-debug.apk`**.
 
-Eseguire i **test unitari** (46 test JUnit/Robolectric equivalenti a quelli iOS):
+Eseguire i **test unitari** (50 test JUnit/Robolectric equivalenti a quelli iOS):
 
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest --console=plain
@@ -115,7 +115,7 @@ L'APK di debug è **autonomo** e non richiede firma separata. Non serve scaricar
 
 - L'app **non ha il permesso INTERNET**: nessun dato lascia il telefono. L'unica condivisione possibile è quella avviata esplicitamente dall'utente (WhatsApp, salvataggio immagine, esportazione backup/PDF/CSV).
 - Il PIN è memorizzato solo come **hash cifrato** con chiave nel Keystore Android.
-- **Impostazioni → Backup e dati** permette di esportare/importare un file JSON (compatibile iOS ↔ Android), caricare i dati dimostrativi o azzerare tutto.
+- **Impostazioni → Configurazione e dati** permette di esportare/importare la configurazione completa JSON v2 (compatibile iOS ↔ Android, con anteprima e conferma), caricare i dati dimostrativi o azzerare tutto. L'importazione è disponibile anche dal primo passaggio dell'onboarding.
 
 ---
 

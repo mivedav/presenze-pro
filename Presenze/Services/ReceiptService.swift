@@ -88,7 +88,7 @@ struct ReceiptService {
             draw(payment.amount.euro, font: .boldSystemFont(ofSize: 28), color: UIColor(red: 0.06, green: 0.36, blue: 0.34, alpha: 1))
 
             y = pageSize.height - margin - 70
-            draw("Documento generato da Presenze Pro.", font: .systemFont(ofSize: 10), color: .gray)
+            draw("Documento generato da \(AppInfo.name).", font: .systemFont(ofSize: 10), color: .gray)
             draw("Ricevuta interna non valida ai fini fiscali.", font: .systemFont(ofSize: 10), color: .gray)
         }
     }
@@ -149,7 +149,7 @@ struct ReceiptService {
             }
 
             y = pageSize.height - margin - 40
-            draw("Report generato da Presenze Pro il \(Date.now.shortDate) alle \(Date.now.shortTime).", font: .systemFont(ofSize: 10), color: .gray)
+            draw("Report generato da \(AppInfo.name) il \(Date.now.shortDate) alle \(Date.now.shortTime).", font: .systemFont(ofSize: 10), color: .gray)
         }
     }
 

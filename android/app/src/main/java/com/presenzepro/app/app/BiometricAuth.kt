@@ -37,7 +37,7 @@ object BiometricAuth {
         }
         val prompt = BiometricPrompt(activity, executor, callback)
         val info = BiometricPrompt.PromptInfo.Builder()
-            .setTitle("Sblocca Presenze Pro")
+            .setTitle("Sblocca ${AppInfo.NAME}")
             .setSubtitle("Usa ${biometryName(activity)}")
             .setNegativeButtonText("Usa PIN")
             .setAllowedAuthenticators(AUTHENTICATORS)

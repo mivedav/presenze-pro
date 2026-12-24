@@ -9,6 +9,7 @@ import com.presenzepro.app.data.AppDatabase
 import com.presenzepro.app.data.observeAppData
 import com.presenzepro.app.domain.AppError
 import com.presenzepro.app.domain.ToastStyle
+import com.presenzepro.app.services.BackupImportResult
 import com.presenzepro.app.services.NotificationService
 import com.presenzepro.app.services.SeedData
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -87,5 +88,24 @@ class PresenzeViewModel(application: Application) : AndroidViewModel(application
 
     fun cancelNotifications() {
         NotificationService.cancelAll(getApplication())
+    }
+
+    /**
+     * Dopo un'importazione valida applica le preferenze portabili del file (o mantiene le
+     * attuali per un backup v1) e verifica che la sede selezionata esista ancora.
+     */
+    fun applyImportedConfiguration(result: BackupImportResult, completeOnboarding: Boolean = false) {
+        val current = stateStore.state.value
+        val imported = result.settings
+        val requestedLocation = imported?.selectedLocationId ?: current.selectedLocationId
+        stateStore.restoreConfiguration(
+            businessName = imported?.businessName ?: current.businessName,
+            operatorName = imported?.operatorName ?: current.operatorName,
+            leadDays = imported?.leadDays ?: current.leadDays,
+            lowCreditThreshold = imported?.lowCreditThreshold ?: current.lowCreditThreshold,
+            blockDuplicateCheckIn = imported?.blockDuplicateCheckIn ?: current.blockDuplicateCheckIn,
+            selectedLocationId = requestedLocation?.takeIf { it in result.locationIds },
+            completeOnboarding = completeOnboarding
+        )
     }
 }

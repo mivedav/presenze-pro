@@ -1,5 +1,6 @@
 package com.presenzepro.app.services
 
+import com.presenzepro.app.app.AppInfo
 import com.presenzepro.app.core.euro
 import com.presenzepro.app.core.now
 import com.presenzepro.app.core.shortDate
@@ -92,7 +93,7 @@ object ReceiptService {
         lines.add("value" to payment.method.title)
         lines.add("label" to "Totale")
         lines.add("total" to payment.amount.euro())
-        lines.add("small" to "Documento generato da Presenze Pro.")
+        lines.add("small" to "Documento generato da ${AppInfo.NAME}.")
         lines.add("small" to "Ricevuta interna non valida ai fini fiscali.")
         return lines
     }

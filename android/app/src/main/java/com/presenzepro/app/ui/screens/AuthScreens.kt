@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backspace
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -55,11 +56,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.fragment.app.FragmentActivity
+import com.presenzepro.app.app.AppInfo
 import com.presenzepro.app.app.AppSettings
 import com.presenzepro.app.app.BiometricAuth
 import com.presenzepro.app.app.PresenzeViewModel
 import com.presenzepro.app.data.LocationEntity
+import com.presenzepro.app.services.BackupService
 import com.presenzepro.app.ui.components.AppCard
+import com.presenzepro.app.ui.components.ConfirmDialog
 import com.presenzepro.app.ui.components.FieldLabel
 import com.presenzepro.app.ui.components.MessageDialog
 import com.presenzepro.app.ui.components.PrimaryButton
@@ -83,12 +87,30 @@ fun OnboardingScreen(vm: PresenzeViewModel) {
     var enableDemo by remember { mutableStateOf(true) }
     var enableNotifications by remember { mutableStateOf(true) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var pendingImport by remember { mutableStateOf<PendingConfigImport?>(null) }
 
     val biometricAvailable = remember { BiometricAuth.isAvailable(context) }
     val biometryName = remember { BiometricAuth.biometryName(context) }
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { _ -> }
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            vm.launch(
+                block = {
+                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    if (bytes == null) {
+                        errorMessage = "Impossibile leggere il file selezionato."
+                    } else {
+                        pendingImport = PendingConfigImport(bytes, BackupService.preview(bytes))
+                    }
+                },
+                onError = { errorMessage = "Configurazione non valida: $it" }
+            )
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -113,7 +135,7 @@ fun OnboardingScreen(vm: PresenzeViewModel) {
                 Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color.White, modifier = Modifier.size(44.dp))
             }
             Spacer(Modifier.height(12.dp))
-            Text("Presenze Pro", color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text(AppInfo.NAME, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Text(
                 "Presenze, abbonamenti e corsi in un'unica app.",
                 color = Color.White.copy(alpha = 0.85f),
@@ -181,6 +203,20 @@ fun OnboardingScreen(vm: PresenzeViewModel) {
                                 else -> step = 1
                             }
                         }
+                    )
+                    Spacer(Modifier.height(14.dp))
+                    SecondaryButton(
+                        text = "Importa configurazione",
+                        icon = Icons.Default.Download,
+                        onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Hai già usato l'app su un altro dispositivo? Importa il file di configurazione esportato dalle Impostazioni per ritrovare sedi, iscritti, abbonamenti, corsi e preferenze.",
+                        fontSize = 12.sp,
+                        color = AppTheme.secondaryText,
+                        textAlign = TextAlign.Center
                     )
                 }
             } else {
@@ -293,6 +329,32 @@ fun OnboardingScreen(vm: PresenzeViewModel) {
                 }
             }
         }
+    }
+
+    pendingImport?.let { pending ->
+        ConfirmDialog(
+            title = "Importare la configurazione?",
+            message = pending.preview.summaryText(),
+            confirmText = "Sostituisci e importa",
+            destructive = true,
+            onConfirm = {
+                pendingImport = null
+                vm.launch(
+                    block = {
+                        val result = BackupService.importData(vm.dao, pending.bytes)
+                        vm.applyImportedConfiguration(result, completeOnboarding = true)
+                        if (vm.dao.locations().isEmpty()) {
+                            // Configurazione senza sedi: l'app resta utilizzabile e l'utente potrà crearne una.
+                            vm.stateStore.setSelectedLocationId(null)
+                        }
+                        vm.rescheduleNotifications()
+                        vm.toast.show("Configurazione importata")
+                    },
+                    onError = { errorMessage = "Importazione non riuscita: $it" }
+                )
+            },
+            onDismiss = { pendingImport = null }
+        )
     }
 
     errorMessage?.let { message ->

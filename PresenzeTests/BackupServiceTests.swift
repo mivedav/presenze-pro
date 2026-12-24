@@ -92,4 +92,131 @@ final class BackupServiceTests: XCTestCase {
         XCTAssertThrowsError(try BackupService.importData(invalid, context: context))
         XCTAssertEqual(try context.fetch(FetchDescriptor<Location>()).count, 1)
     }
+
+    func testConfigurationExportPreviewAndAtomicReplace() throws {
+        let location = TestSupport.makeLocation(name: "Sede Centro", context: context)
+        _ = TestSupport.makeMember(first: "Anna", last: "Bianchi", cardCode: "T-2001", context: context)
+        try context.save()
+
+        let settings = BackupSettings(
+            businessName: "Studio Fit",
+            operatorName: "Giulia",
+            leadDays: 10,
+            lowCreditThreshold: 3,
+            blockDuplicateCheckIn: false,
+            selectedLocationID: location.id
+        )
+        let data = try BackupService.exportData(context: context, settings: settings)
+        let root = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        XCTAssertEqual(root["version"] as? Int, 2)
+        let rawSettings = try XCTUnwrap(root["settings"] as? [String: Any])
+        XCTAssertEqual(rawSettings["businessName"] as? String, "Studio Fit")
+        XCTAssertEqual((rawSettings["selectedLocationID"] as? String)?.uppercased(), location.id.uuidString)
+
+        let preview = try BackupService.preview(data: data)
+        XCTAssertEqual(preview.version, 2)
+        XCTAssertEqual(preview.locations, 1)
+        XCTAssertEqual(preview.members, 1)
+        XCTAssertTrue(preview.hasSettings)
+        XCTAssertEqual(preview.totalRecords, 2)
+        XCTAssertTrue(preview.summaryText.contains("Importandola verranno sostituiti"))
+
+        // Dati aggiunti dopo l'export: la preview non deve toccarli, l'import deve sostituirli.
+        _ = TestSupport.makeLocation(name: "Sede Vecchia", context: context)
+        _ = TestSupport.makeMember(first: "Vecchio", last: "Iscritto", cardCode: "OLD", context: context)
+        try context.save()
+        _ = try BackupService.preview(data: data)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Location>()).count, 2)
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Member>()).count, 2)
+
+        let result = try BackupService.importData(data, context: context)
+        XCTAssertEqual(result.locationIDs, Set([location.id]))
+        XCTAssertEqual(result.settings?.businessName, "Studio Fit")
+        XCTAssertEqual(result.settings?.operatorName, "Giulia")
+        XCTAssertEqual(result.settings?.leadDays, 10)
+        XCTAssertEqual(result.settings?.lowCreditThreshold, 3)
+        XCTAssertEqual(result.settings?.blockDuplicateCheckIn, false)
+        XCTAssertEqual(result.settings?.selectedLocationID, location.id)
+
+        let locations = try context.fetch(FetchDescriptor<Location>())
+        let members = try context.fetch(FetchDescriptor<Member>())
+        XCTAssertEqual(locations.count, 1)
+        XCTAssertEqual(locations.first?.name, "Sede Centro")
+        XCTAssertEqual(members.count, 1)
+        XCTAssertEqual(members.first?.cardCode, "T-2001")
+    }
+
+    func testVersion1ConfigurationRemainsImportableWithoutSettings() throws {
+        let location = TestSupport.makeLocation(name: "Sede v1", context: context)
+        try context.save()
+        let data = try BackupService.exportData(
+            context: context,
+            settings: BackupSettings(
+                businessName: "Non trasferire",
+                operatorName: "Titolare",
+                leadDays: 7,
+                lowCreditThreshold: 2,
+                blockDuplicateCheckIn: true,
+                selectedLocationID: location.id
+            )
+        )
+        var root = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        root["version"] = 1
+        root.removeValue(forKey: "settings")
+        let legacy = try JSONSerialization.data(withJSONObject: root)
+
+        let result = try BackupService.importData(legacy, context: context)
+        XCTAssertNil(result.settings)
+        XCTAssertEqual(result.locationIDs, Set([location.id]))
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Location>()).single?.name, "Sede v1")
+    }
+
+    func testFutureVersionRejectedWithoutTouchingData() throws {
+        _ = TestSupport.makeLocation(name: "Sede Esistente", context: context)
+        try context.save()
+        let data = try BackupService.exportData(context: context)
+        var root = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        root["version"] = 99
+        let future = try JSONSerialization.data(withJSONObject: root)
+
+        XCTAssertThrowsError(try BackupService.importData(future, context: context))
+        let locations = try context.fetch(FetchDescriptor<Location>())
+        XCTAssertEqual(locations.count, 1)
+        XCTAssertEqual(locations.first?.name, "Sede Esistente")
+    }
+
+    func testImportedSettingsAreValidatedAgainstLocations() throws {
+        let location = TestSupport.makeLocation(name: "Sede Centro", context: context)
+        try context.save()
+        let data = try BackupService.exportData(
+            context: context,
+            settings: BackupSettings(
+                businessName: "Studio",
+                operatorName: "Titolare",
+                leadDays: 7,
+                lowCreditThreshold: 2,
+                blockDuplicateCheckIn: true,
+                selectedLocationID: location.id
+            )
+        )
+        var root = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        var rawSettings = try XCTUnwrap(root["settings"] as? [String: Any])
+        rawSettings["selectedLocationID"] = UUID().uuidString
+        rawSettings["leadDays"] = 99
+        rawSettings["lowCreditThreshold"] = -4
+        rawSettings["operatorName"] = "  "
+        root["settings"] = rawSettings
+        let modified = try JSONSerialization.data(withJSONObject: root)
+
+        let result = try BackupService.importData(modified, context: context)
+        XCTAssertNil(result.settings?.selectedLocationID)
+        XCTAssertEqual(result.settings?.leadDays, 30)
+        XCTAssertEqual(result.settings?.lowCreditThreshold, 0)
+        XCTAssertEqual(result.settings?.operatorName, "Titolare")
+        XCTAssertEqual(try context.fetch(FetchDescriptor<Location>()).count, 1)
+    }
+}
+
+private extension Array {
+    var single: Element? { count == 1 ? first : nil }
 }

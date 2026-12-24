@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -292,4 +293,53 @@ interface AppDao {
 
     @Query("DELETE FROM audits")
     suspend fun clearAudits()
+
+    /**
+     * Sostituisce l'intero database in un'unica transazione: se una qualsiasi scrittura
+     * fallisce, Room annulla anche le cancellazioni e i dati precedenti restano intatti.
+     */
+    @Transaction
+    suspend fun replaceAll(
+        locations: List<LocationEntity>,
+        rooms: List<RoomEntity>,
+        members: List<MemberEntity>,
+        plans: List<MembershipPlanEntity>,
+        memberships: List<MembershipEntity>,
+        checkIns: List<CheckInEntity>,
+        payments: List<PaymentEntity>,
+        courses: List<CourseEntity>,
+        sessions: List<CourseSessionEntity>,
+        bookings: List<BookingEntity>,
+        instructors: List<InstructorEntity>,
+        staff: List<StaffUserEntity>,
+        audits: List<AuditLogEntity>
+    ) {
+        clearBookings()
+        clearCheckIns()
+        clearPayments()
+        clearSessions()
+        clearCourses()
+        clearMemberships()
+        clearPlans()
+        clearMembers()
+        clearRooms()
+        clearLocations()
+        clearInstructors()
+        clearStaff()
+        clearAudits()
+
+        if (locations.isNotEmpty()) upsertLocations(locations)
+        if (rooms.isNotEmpty()) upsertRooms(rooms)
+        if (members.isNotEmpty()) upsertMembers(members)
+        if (plans.isNotEmpty()) upsertPlans(plans)
+        if (memberships.isNotEmpty()) upsertMemberships(memberships)
+        if (courses.isNotEmpty()) upsertCourses(courses)
+        if (instructors.isNotEmpty()) upsertInstructors(instructors)
+        if (sessions.isNotEmpty()) upsertSessions(sessions)
+        if (bookings.isNotEmpty()) upsertBookings(bookings)
+        if (checkIns.isNotEmpty()) upsertCheckIns(checkIns)
+        if (payments.isNotEmpty()) upsertPayments(payments)
+        if (staff.isNotEmpty()) upsertStaffList(staff)
+        if (audits.isNotEmpty()) upsertAudits(audits)
+    }
 }

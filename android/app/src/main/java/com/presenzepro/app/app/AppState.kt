@@ -27,7 +27,7 @@ data class AppSettings(
     val hasPin: Boolean = false
 ) {
     val displayBusinessName: String
-        get() = businessName.trim().ifEmpty { "Presenze Pro" }
+        get() = businessName.trim().ifEmpty { AppInfo.NAME }
 }
 
 /**
@@ -115,6 +115,35 @@ class StateStore(private val context: Context) {
     }
 
     fun completeOnboarding() = update { it.copy(onboardingCompleted = true) }
+
+    /**
+     * Applica le preferenze portabili arrivate da una configurazione importata.
+     * Non tocca PIN, blocco app, biometria, permesso notifiche né flag di onboarding,
+     * salvo [completeOnboarding] quando l'import viene fatto dal primo avvio.
+     */
+    fun restoreConfiguration(
+        businessName: String,
+        operatorName: String,
+        leadDays: Int,
+        lowCreditThreshold: Int,
+        blockDuplicateCheckIn: Boolean,
+        selectedLocationId: String?,
+        completeOnboarding: Boolean = false
+    ) {
+        update {
+            it.copy(
+                businessName = businessName,
+                operatorName = operatorName.ifBlank { "Titolare" },
+                leadDays = leadDays.coerceIn(1, 30),
+                lowCreditThreshold = lowCreditThreshold.coerceIn(0, 10),
+                blockDuplicateCheckIn = blockDuplicateCheckIn,
+                selectedLocationId = selectedLocationId,
+                demoDataEnabled = false,
+                demoSeedDone = true,
+                onboardingCompleted = it.onboardingCompleted || completeOnboarding
+            )
+        }
+    }
 
     companion object {
         private const val KEY_BUSINESS = "app.businessName"

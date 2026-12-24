@@ -31,6 +31,7 @@ struct StatCard: View {
     var subtitle: String? = nil
     let icon: String
     var tint: Color = AppTheme.brand
+    var showsChevron: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -42,6 +43,11 @@ struct StatCard: View {
                     .background(tint.opacity(0.12))
                     .clipShape(Circle())
                 Spacer(minLength: 0)
+                if showsChevron {
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
             }
             Text(value)
                 .font(.system(size: 24, weight: .bold, design: .rounded))

@@ -173,6 +173,7 @@ fun ToggleRow(
 fun AppCard(
     modifier: Modifier = Modifier,
     padding: Dp = 16.dp,
+    onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     val shape = RoundedCornerShape(18.dp)
@@ -183,6 +184,7 @@ fun AppCard(
             .clip(shape)
             .background(AppTheme.card)
             .border(1.dp, Color(0x0D0F172A), shape)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(padding)
     ) {
         content()
@@ -196,7 +198,8 @@ fun StatCard(
     subtitle: String? = null,
     icon: ImageVector,
     tint: Color = AppTheme.brand,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
 ) {
     val shape = RoundedCornerShape(18.dp)
     Column(
@@ -204,16 +207,31 @@ fun StatCard(
             .clip(shape)
             .background(AppTheme.card)
             .border(1.dp, Color(0x0D0F172A), shape)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(14.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(28.dp)
-                .clip(CircleShape)
-                .background(tint.copy(alpha = 0.12f)),
-            contentAlignment = Alignment.Center
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(15.dp))
+            Box(
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(tint.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(15.dp))
+            }
+            if (onClick != null) {
+                Spacer(Modifier.weight(1f))
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = "Apri dettagli",
+                    tint = AppTheme.secondaryText,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
         }
         Spacer(Modifier.height(8.dp))
         Text(value, fontSize = 23.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)

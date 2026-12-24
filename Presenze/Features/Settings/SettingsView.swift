@@ -11,6 +11,7 @@ struct SettingsView: View {
     @State private var showImport = false
     @State private var showResetConfirm = false
     @State private var showDemoConfirm = false
+    @State private var pendingImport: PendingConfigurationImport?
     @State private var shareURL: URL?
     @State private var errorMessage: String?
     @State private var infoMessage: String?
@@ -124,12 +125,12 @@ struct SettingsView: View {
                 Button {
                     exportBackup()
                 } label: {
-                    Label("Esporta backup completo", systemImage: "square.and.arrow.up")
+                    Label("Esporta configurazione completa", systemImage: "square.and.arrow.up")
                 }
                 Button {
                     showImport = true
                 } label: {
-                    Label("Importa backup", systemImage: "square.and.arrow.down")
+                    Label("Importa configurazione", systemImage: "square.and.arrow.down")
                 }
                 Button {
                     showDemoConfirm = true
@@ -141,15 +142,16 @@ struct SettingsView: View {
                 } label: {
                     Label("Azzera tutti i dati", systemImage: "trash")
                 }
-                Text("Il backup include sedi, iscritti, abbonamenti, ingressi, pagamenti, corsi e registro attività. Conservalo in un luogo sicuro.")
+                Text("Il file di configurazione include sedi, sale, istruttori, staff, iscritti, piani, abbonamenti, ingressi, pagamenti, corsi, prenotazioni, registro attività e preferenze dell'attività. PIN, blocco app, biometria e permesso notifiche restano sul dispositivo. Conservalo in un luogo sicuro.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             } header: {
-                Text("Backup e dati")
+                Text("Configurazione e dati")
             }
 
             Section {
-                InfoRow(icon: "iphone", title: "App", value: "Presenze Pro")
+                InfoRow(icon: "iphone", title: "App", value: AppInfo.name)
+                InfoRow(icon: "checkmark.seal", title: "Versione", value: "\(AppInfo.version) (build \(AppInfo.build))")
                 InfoRow(icon: "internaldrive", title: "Archiviazione", value: "Locale sul dispositivo")
                 InfoRow(icon: "lock.shield", title: "Privacy", value: "Nessun dato inviato online")
             } header: {
@@ -201,6 +203,25 @@ struct SettingsView: View {
         } message: {
             Text("I dati attuali verranno sostituiti con sedi, iscritti, abbonamenti e corsi di esempio.")
         }
+        .confirmationDialog(
+            "Importare la configurazione?",
+            isPresented: Binding(
+                get: { pendingImport != nil },
+                set: { if !$0 { pendingImport = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            Button("Sostituisci e importa", role: .destructive) {
+                if let pending = pendingImport {
+                    confirmImport(pending)
+                }
+            }
+            Button("Annulla", role: .cancel) {
+                pendingImport = nil
+            }
+        } message: {
+            Text(pendingImport?.preview.summaryText ?? "")
+        }
         .alert("Operazione non riuscita", isPresented: Binding(
             get: { errorMessage != nil },
             set: { if !$0 { errorMessage = nil } }
@@ -250,15 +271,29 @@ struct SettingsView: View {
 
     private func exportBackup() {
         do {
-            let data = try BackupService.exportData(context: context)
+            let settings = BackupSettings(
+                businessName: app.businessName,
+                operatorName: app.operatorName,
+                leadDays: app.leadDays,
+                lowCreditThreshold: app.lowCreditThreshold,
+                blockDuplicateCheckIn: app.blockDuplicateCheckIn,
+                selectedLocationID: app.selectedLocationID
+            )
+            let data = try BackupService.exportData(context: context, settings: settings)
+            AuditService.log(
+                "Esportazione backup",
+                details: "Configurazione JSON v\(BackupService.currentVersion)",
+                actor: app.operatorName,
+                context: context
+            )
             let stamp = Date.now.formatted(.dateTime.year().month().day().hour().minute())
                 .replacingOccurrences(of: "/", with: "-")
                 .replacingOccurrences(of: ":", with: "-")
                 .replacingOccurrences(of: " ", with: "_")
-            if let url = ReceiptService.temporaryFile(data: data, name: "presenzepro-backup-\(stamp)", ext: "json") {
+            if let url = ReceiptService.temporaryFile(data: data, name: "presenzepro-configurazione-\(stamp)", ext: "json") {
                 shareURL = url
             } else {
-                errorMessage = "Impossibile creare il file di backup."
+                errorMessage = "Impossibile creare il file di configurazione."
             }
         } catch {
             errorMessage = error.localizedDescription
@@ -275,12 +310,35 @@ struct SettingsView: View {
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             do {
                 let data = try Data(contentsOf: url)
-                try BackupService.importData(data, context: context)
-                seedAfterRestore()
-                infoMessage = "Backup importato correttamente."
+                let preview = try BackupService.preview(data: data)
+                pendingImport = PendingConfigurationImport(data: data, preview: preview)
             } catch {
-                errorMessage = "Backup non valido: \(error.localizedDescription)"
+                errorMessage = "Configurazione non valida: \(error.localizedDescription)"
             }
+        }
+    }
+
+    private func confirmImport(_ pending: PendingConfigurationImport) {
+        pendingImport = nil
+        do {
+            let result = try BackupService.importData(pending.data, context: context)
+            app.applyImportedConfiguration(result)
+            AuditService.log(
+                "Ripristino backup",
+                details: "Configurazione JSON v\(pending.preview.version)",
+                actor: app.operatorName,
+                context: context
+            )
+            if let locations = try? context.fetch(FetchDescriptor<Location>()), locations.isEmpty {
+                SeedData.seedIfNeeded(context: context, app: app)
+            } else {
+                // Una configurazione importata sostituisce i dati: eventuali demo non vanno ricaricati.
+                app.demoSeedDone = true
+            }
+            rescheduleNotifications()
+            infoMessage = "Configurazione importata: \(pending.preview.locations) sedi, \(pending.preview.members) iscritti, \(pending.preview.memberships) abbonamenti."
+        } catch {
+            errorMessage = "Importazione non riuscita: \(error.localizedDescription)"
         }
     }
 
@@ -308,12 +366,6 @@ struct SettingsView: View {
         }
     }
 
-    private func seedAfterRestore() {
-        if let locations = try? context.fetch(FetchDescriptor<Location>()), locations.isEmpty {
-            SeedData.seedIfNeeded(context: context, app: app)
-        }
-        rescheduleNotifications()
-    }
 }
 
 struct PinSetupSheet: View {

@@ -47,6 +47,7 @@ import com.presenzepro.app.ui.components.ToastHost
 import com.presenzepro.app.ui.screens.CalendarScreen
 import com.presenzepro.app.ui.screens.CheckInScreen
 import com.presenzepro.app.ui.screens.CoursesScreen
+import com.presenzepro.app.ui.screens.DashboardDetailScreen
 import com.presenzepro.app.ui.screens.DashboardScreen
 import com.presenzepro.app.ui.screens.InstructorsScreen
 import com.presenzepro.app.ui.screens.LocationsScreen
@@ -211,6 +212,7 @@ private fun MainTabs(
                         settings = settings,
                         onOpenMember = { push(Screen.MemberDetail(it)) },
                         onOpenSession = { push(Screen.SessionDetail(it)) },
+                        onOpenDetail = { push(Screen.DashboardDetail(it)) },
                         onNewMember = { showNewMember = true },
                         onSellEntry = { showSellEntry = true },
                         onSellMembership = { showSellMembership = true }
@@ -312,6 +314,13 @@ private fun DetailScreen(
             data = data,
             settings = settings,
             sessionId = screen.sessionId,
+            onBack = onBack,
+            onOpenMember = { onOpen(Screen.MemberDetail(it)) }
+        )
+        is Screen.DashboardDetail -> DashboardDetailScreen(
+            data = data,
+            settings = settings,
+            kind = screen.kind,
             onBack = onBack,
             onOpenMember = { onOpen(Screen.MemberDetail(it)) }
         )

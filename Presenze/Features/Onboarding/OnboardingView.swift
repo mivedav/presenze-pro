@@ -1,9 +1,11 @@
 import SwiftUI
 import SwiftData
+import UniformTypeIdentifiers
 
 struct OnboardingView: View {
     @EnvironmentObject private var app: AppState
     @Environment(\.modelContext) private var context
+    @Query private var memberships: [Membership]
 
     @State private var step = 0
     @State private var businessName = ""
@@ -17,6 +19,8 @@ struct OnboardingView: View {
     @State private var enableDemo = true
     @State private var enableNotifications = true
     @State private var errorMessage: String?
+    @State private var showImporter = false
+    @State private var pendingImport: PendingConfigurationImport?
 
     var body: some View {
         ZStack {
@@ -50,6 +54,32 @@ struct OnboardingView: View {
         } message: {
             Text(errorMessage ?? "")
         }
+        .fileImporter(
+            isPresented: $showImporter,
+            allowedContentTypes: [.json, .plainText],
+            allowsMultipleSelection: false
+        ) { result in
+            handleImport(result)
+        }
+        .confirmationDialog(
+            "Importare la configurazione?",
+            isPresented: Binding(
+                get: { pendingImport != nil },
+                set: { if !$0 { pendingImport = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            Button("Sostituisci e importa", role: .destructive) {
+                if let pending = pendingImport {
+                    confirmImport(pending)
+                }
+            }
+            Button("Annulla", role: .cancel) {
+                pendingImport = nil
+            }
+        } message: {
+            Text(pendingImport?.preview.summaryText ?? "")
+        }
     }
 
     private var header: some View {
@@ -62,7 +92,7 @@ struct OnboardingView: View {
                     .font(.system(size: 40, weight: .semibold))
                     .foregroundStyle(.white)
             }
-            Text("Presenze Pro")
+            Text(AppInfo.name)
                 .font(.system(size: 30, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
             Text("Presenze, abbonamenti e corsi in un'unica app.")
@@ -107,6 +137,20 @@ struct OnboardingView: View {
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .padding(.top, 4)
+
+                Button {
+                    showImporter = true
+                } label: {
+                    Label("Importa configurazione", systemImage: "square.and.arrow.down")
+                }
+                .buttonStyle(SecondaryButtonStyle())
+                .padding(.top, 6)
+
+                Text("Hai già usato l'app su un altro dispositivo? Importa il file di configurazione esportato dalle Impostazioni per ritrovare sedi, iscritti, abbonamenti, corsi e preferenze.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
             }
         }
     }
@@ -219,6 +263,46 @@ struct OnboardingView: View {
             return
         }
         withAnimation { step = 1 }
+    }
+
+    private func handleImport(_ result: Result<[URL], Error>) {
+        switch result {
+        case .failure(let error):
+            errorMessage = error.localizedDescription
+        case .success(let urls):
+            guard let url = urls.first else { return }
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            do {
+                let data = try Data(contentsOf: url)
+                let preview = try BackupService.preview(data: data)
+                pendingImport = PendingConfigurationImport(data: data, preview: preview)
+            } catch {
+                errorMessage = "Configurazione non valida: \(error.localizedDescription)"
+            }
+        }
+    }
+
+    private func confirmImport(_ pending: PendingConfigurationImport) {
+        pendingImport = nil
+        do {
+            let result = try BackupService.importData(pending.data, context: context)
+            app.applyImportedConfiguration(result, completeOnboarding: true)
+            if let locations = try? context.fetch(FetchDescriptor<Location>()), locations.isEmpty {
+                // Configurazione senza sedi: l'app resta utilizzabile e l'utente potrà crearne una.
+                app.selectedLocationID = nil
+            }
+            if app.notificationsEnabled {
+                NotificationService.shared.scheduleAll(
+                    memberships: memberships,
+                    leadDays: app.leadDays,
+                    lowCreditsThreshold: app.lowCreditThreshold
+                )
+            }
+            app.showToast("Configurazione importata")
+        } catch {
+            errorMessage = "Importazione non riuscita: \(error.localizedDescription)"
+        }
     }
 
     private func finish() {

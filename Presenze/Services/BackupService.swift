@@ -1,6 +1,15 @@
 import Foundation
 import SwiftData
 
+struct BackupSettings: Codable {
+    var businessName: String
+    var operatorName: String
+    var leadDays: Int
+    var lowCreditThreshold: Int
+    var blockDuplicateCheckIn: Bool
+    var selectedLocationID: UUID?
+}
+
 struct BackupPayload: Codable {
     var version: Int
     var exportedAt: Date
@@ -17,6 +26,68 @@ struct BackupPayload: Codable {
     var instructors: [InstructorBackup]
     var staff: [StaffBackup]
     var audits: [AuditBackup]
+    var settings: BackupSettings?
+}
+
+struct BackupPreview {
+    let version: Int
+    let exportedAt: Date?
+    let locations: Int
+    let rooms: Int
+    let members: Int
+    let plans: Int
+    let memberships: Int
+    let checkIns: Int
+    let payments: Int
+    let courses: Int
+    let sessions: Int
+    let bookings: Int
+    let instructors: Int
+    let staff: Int
+    let audits: Int
+    let hasSettings: Bool
+
+    var totalRecords: Int {
+        locations + rooms + members + plans + memberships + checkIns + payments +
+            courses + sessions + bookings + instructors + staff + audits
+    }
+
+    var summaryText: String {
+        var lines: [String] = []
+        lines.append("La configurazione contiene:")
+        lines.append("- \(locations) sedi, \(rooms) sale, \(instructors) istruttori, \(staff) operatori")
+        lines.append("- \(members) iscritti, \(plans) piani, \(memberships) abbonamenti")
+        lines.append("- \(checkIns) ingressi, \(payments) pagamenti, \(courses) corsi, \(sessions) lezioni")
+        lines.append("- \(bookings) prenotazioni, \(audits) voci di registro")
+        lines.append("")
+        lines.append("Importandola verranno sostituiti tutti i dati presenti su questo dispositivo. PIN, blocco app, biometria e permesso notifiche non vengono trasferiti.")
+        return lines.joined(separator: "\n")
+    }
+}
+
+struct BackupImportResult {
+    let settings: BackupSettings?
+    let locationIDs: Set<UUID>
+}
+
+struct PendingConfigurationImport: Identifiable {
+    let id = UUID()
+    let data: Data
+    let preview: BackupPreview
+}
+
+enum BackupError: LocalizedError {
+    case unsupportedVersion(Int)
+    case invalidVersion(Int)
+
+    var errorDescription: String? {
+        switch self {
+        case .unsupportedVersion(let version):
+            return "File creato da una versione più recente dell'app (versione \(version))."
+        case .invalidVersion(let version):
+            return "Versione della configurazione non supportata (\(version))."
+        }
+    }
 }
 
 struct LocationBackup: Codable {
@@ -189,7 +260,9 @@ struct AuditBackup: Codable {
 }
 
 enum BackupService {
-    static func exportData(context: ModelContext) throws -> Data {
+    static let currentVersion = 2
+
+    static func exportData(context: ModelContext, settings: BackupSettings? = nil) throws -> Data {
         let locations = try context.fetch(FetchDescriptor<Location>())
         let rooms = try context.fetch(FetchDescriptor<Room>())
         let members = try context.fetch(FetchDescriptor<Member>())
@@ -205,7 +278,7 @@ enum BackupService {
         let audits = try context.fetch(FetchDescriptor<AuditLog>())
 
         let payload = BackupPayload(
-            version: 1,
+            version: currentVersion,
             exportedAt: .now,
             locations: locations.map {
                 LocationBackup(
@@ -307,7 +380,8 @@ enum BackupService {
             },
             audits: audits.map {
                 AuditBackup(id: $0.id, date: $0.date, actor: $0.actor, action: $0.action, details: $0.details)
-            }
+            },
+            settings: settings
         )
 
         let encoder = JSONEncoder()
@@ -316,12 +390,39 @@ enum BackupService {
         return try encoder.encode(payload)
     }
 
-    static func importData(_ data: Data, context: ModelContext) throws {
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        let payload = try decoder.decode(BackupPayload.self, from: data)
+    /// Legge e valida il file senza modificare il database, per mostrare il riepilogo prima di importare.
+    static func preview(data: Data) throws -> BackupPreview {
+        let payload = try decodePayload(data)
+        let settings = normalizedSettings(for: payload)
+        return BackupPreview(
+            version: payload.version,
+            exportedAt: payload.exportedAt,
+            locations: payload.locations.count,
+            rooms: payload.rooms.count,
+            members: payload.members.count,
+            plans: payload.plans.count,
+            memberships: payload.memberships.count,
+            checkIns: payload.checkIns.count,
+            payments: payload.payments.count,
+            courses: payload.courses.count,
+            sessions: payload.sessions.count,
+            bookings: payload.bookings.count,
+            instructors: payload.instructors.count,
+            staff: payload.staff.count,
+            audits: payload.audits.count,
+            hasSettings: settings != nil
+        )
+    }
 
-        try clearAll(context: context)
+    /// Importa una configurazione completa. Il file viene decodificato e validato prima di
+    /// toccare i dati; le cancellazioni e le nuove scritture vengono salvate insieme e, in
+    /// caso di errore, il contesto viene ripristinato con rollback.
+    @discardableResult
+    static func importData(_ data: Data, context: ModelContext) throws -> BackupImportResult {
+        let payload = try decodePayload(data)
+        let settings = normalizedSettings(for: payload)
+
+        try deleteAllRecords(context: context)
 
         var locations: [UUID: Location] = [:]
         var rooms: [UUID: Room] = [:]
@@ -486,10 +587,51 @@ enum BackupService {
             context.insert(audit)
         }
 
-        try context.save()
+        do {
+            try context.save()
+        } catch {
+            context.rollback()
+            throw error
+        }
+        return BackupImportResult(
+            settings: settings,
+            locationIDs: Set(payload.locations.map { $0.id })
+        )
     }
 
     static func clearAll(context: ModelContext) throws {
+        try deleteAllRecords(context: context)
+        try context.save()
+    }
+
+    private static func decodePayload(_ data: Data) throws -> BackupPayload {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let payload = try decoder.decode(BackupPayload.self, from: data)
+        guard payload.version >= 1 else {
+            throw BackupError.invalidVersion(payload.version)
+        }
+        guard payload.version <= currentVersion else {
+            throw BackupError.unsupportedVersion(payload.version)
+        }
+        return payload
+    }
+
+    private static func normalizedSettings(for payload: BackupPayload) -> BackupSettings? {
+        guard let raw = payload.settings else { return nil }
+        let locationIDs = Set(payload.locations.map { $0.id })
+        let operatorName = raw.operatorName.trimmed
+        return BackupSettings(
+            businessName: raw.businessName,
+            operatorName: operatorName.isEmpty ? "Titolare" : operatorName,
+            leadDays: min(max(raw.leadDays, 1), 30),
+            lowCreditThreshold: min(max(raw.lowCreditThreshold, 0), 10),
+            blockDuplicateCheckIn: raw.blockDuplicateCheckIn,
+            selectedLocationID: raw.selectedLocationID.flatMap { locationIDs.contains($0) ? $0 : nil }
+        )
+    }
+
+    private static func deleteAllRecords(context: ModelContext) throws {
         // La cancellazione batch (`delete(model:)`) di Core Data non gestisce le
         // relazioni con inverso obbligatorio (es. CheckIn.member) e fallisce con
         // "Constraint trigger violation". Eliminiamo quindi i record uno alla
@@ -508,7 +650,6 @@ enum BackupService {
         try deleteAll(Instructor.self, context: context)
         try deleteAll(StaffUser.self, context: context)
         try deleteAll(AuditLog.self, context: context)
-        try context.save()
     }
 
     private static func deleteAll<T: PersistentModel>(_ type: T.Type, context: ModelContext) throws {

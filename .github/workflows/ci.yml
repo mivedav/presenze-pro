@@ -1,22 +1,7 @@
 name: iOS CI
 
+# Build iOS solo su richiesta esplicita: l'app viene distribuita e testata su Android.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "Presenze/**"
-      - "PresenzeTests/**"
-      - "project.yml"
-      - "codemagic.yaml"
-      - ".github/workflows/ci.yml"
-  pull_request:
-    branches: [main]
-    paths:
-      - "Presenze/**"
-      - "PresenzeTests/**"
-      - "project.yml"
-      - "codemagic.yaml"
-      - ".github/workflows/ci.yml"
   workflow_dispatch:
 
 permissions:

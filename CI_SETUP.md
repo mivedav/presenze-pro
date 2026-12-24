@@ -1,12 +1,12 @@
 # CI_SETUP — Pubblicare su GitHub e compilare in cloud
 
-Guida per mettere **Presenze Pro** su GitHub e farlo compilare automaticamente con **GitHub Actions** (consigliato per build + test) oppure **Codemagic** (utile anche per firmare e pubblicare su TestFlight).
+Guida per mettere **Presenze Pro** su GitHub e farlo compilare con **GitHub Actions** (build + test automatici su Android, iOS solo su richiesta) oppure **Codemagic** (utile anche per firmare e pubblicare su TestFlight).
 
 Sono già pronti nel repository:
 
 | File | A cosa serve |
 |---|---|
-| `.github/workflows/ci.yml` | GitHub Actions **iOS**: genera il progetto, compila per simulatore e dispositivo (senza firma), esegue i test |
+| `.github/workflows/ci.yml` | GitHub Actions **iOS** (solo avvio manuale `workflow_dispatch`): genera il progetto, compila per simulatore e dispositivo (senza firma), esegue i test |
 | `.github/workflows/android-ci.yml` | GitHub Actions **Android**: esegue i test JUnit/Robolectric, compila l'APK di debug e lo carica come artifact |
 | `codemagic.yaml` | Codemagic: workflow `ios-ci` (build + test) e `ios-testflight` (firma + upload TestFlight, opzionale) |
 
@@ -66,12 +66,12 @@ git push -u origin main --force
 
 ---
 
-## 2. GitHub Actions (build + test automatici)
+## 2. GitHub Actions (build + test)
 
-Non appena il push arriva su `main`:
+Ad ogni push su `main`:
 
-- il workflow **iOS CI** (`.github/workflows/ci.yml`) parte automaticamente;
-- lo si può lanciare a mano da **Actions → iOS CI → Run workflow**.
+- **Android CI** (`.github/workflows/android-ci.yml`) parte automaticamente quando cambia `android/` (test, APK di debug e artifact);
+- **iOS CI** (`.github/workflows/ci.yml`) **non parte automaticamente**: l'app viene distribuita e testata su Android. Il workflow iOS si avvia solo a mano da **Actions → iOS CI → Run workflow** quando serve compilare iOS.
 
 Cosa fa il job su un runner macOS:
 
