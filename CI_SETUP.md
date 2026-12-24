@@ -100,7 +100,7 @@ Non servono né certificati né segreti.
 Ad ogni push che modifica `android/` (o il workflow stesso) parte anche **Android CI** su un runner `ubuntu-latest`:
 
 1. installa **JDK 21** (Temurin) e i componenti **Android SDK 36** / Build-Tools 36;
-2. esegue i **32 test unitari** (`./gradlew :app:testDebugUnitTest`, JUnit + Robolectric con Room in memoria);
+2. esegue i **46 test unitari** (`./gradlew :app:testDebugUnitTest`, JUnit + Robolectric con Room in memoria);
 3. compila l'**APK di debug** (`./gradlew :app:assembleDebug`);
 4. carica gli artifact **`presenze-pro-android-debug`** (contiene `app-debug.apk`) e `android-test-reports`.
 

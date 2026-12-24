@@ -59,7 +59,7 @@ cd android
 
 Risultato: **`android/app/build/outputs/apk/debug/app-debug.apk`**.
 
-Eseguire i **test unitari** (32 test JUnit/Robolectric equivalenti a quelli iOS):
+Eseguire i **test unitari** (46 test JUnit/Robolectric equivalenti a quelli iOS):
 
 ```powershell
 .\gradlew.bat :app:testDebugUnitTest --console=plain
