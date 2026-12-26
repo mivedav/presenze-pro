@@ -17,6 +17,10 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 40
 
+    defaults:
+      run:
+        working-directory: iOS
+
     env:
       SCHEME: Presenze
       PROJECT: Presenze.xcodeproj

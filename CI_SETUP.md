@@ -1,6 +1,6 @@
 # CI_SETUP — Pubblicare su GitHub e compilare in cloud
 
-Guida per mettere **Presenze Pro** su GitHub e farlo compilare con **GitHub Actions** (build + test automatici su Android, iOS solo su richiesta) oppure **Codemagic** (utile anche per firmare e pubblicare su TestFlight).
+Guida per mettere **Presenze Pro** su GitHub e farlo compilare con **GitHub Actions** (build + test automatici su Android, iOS solo su richiesta) oppure **Codemagic** (utile anche per firmare e pubblicare su TestFlight). L'app **PC Windows** si compila e testa in locale con Gradle: vedi **[PC/PC_BUILD.md](PC/PC_BUILD.md)**.
 
 Sono già pronti nel repository:
 
@@ -70,7 +70,7 @@ git push -u origin main --force
 
 Ad ogni push su `main`:
 
-- **Android CI** (`.github/workflows/android-ci.yml`) parte automaticamente quando cambia `android/` (test, APK di debug e artifact);
+- **Android CI** (`.github/workflows/android-ci.yml`) parte automaticamente quando cambia `Android/` (test, APK di debug e artifact);
 - **iOS CI** (`.github/workflows/ci.yml`) **non parte automaticamente**: l'app viene distribuita e testata su Android. Il workflow iOS si avvia solo a mano da **Actions → iOS CI → Run workflow** quando serve compilare iOS.
 
 Cosa fa il job su un runner macOS:
@@ -97,11 +97,11 @@ Non servono né certificati né segreti.
 
 ### Workflow Android CI (APK + test)
 
-Ad ogni push che modifica `android/` (o il workflow stesso) parte anche **Android CI** su un runner `ubuntu-latest`:
+Ad ogni push che modifica `Android/` (o il workflow stesso) parte anche **Android CI** su un runner `ubuntu-latest`:
 
 1. installa **JDK 21** (Temurin) e i componenti **Android SDK 36** / Build-Tools 36;
-2. esegue i **46 test unitari** (`./gradlew :app:testDebugUnitTest`, JUnit + Robolectric con Room in memoria);
-3. compila l'**APK di debug** (`./gradlew :app:assembleDebug`);
+2. esegue i **53 test unitari** (`./gradlew :app:testDebugUnitTest`, JUnit + Robolectric con Room in memoria);
+3. compila l'**APK di debug** (`./gradlew :app:assembleDebug`, versione 1.0.4 / build 4, senza permesso `INTERNET`);
 4. carica gli artifact **`presenze-pro-android-debug`** (contiene `app-debug.apk`) e `android-test-reports`.
 
 Per installare l'APK sul proprio telefono: scaricare l'artifact dall'ultima esecuzione verde di **Actions → Android CI**, scompattarlo e aprire `app-debug.apk` sul telefono (consentendo l'installazione da app sconosciute). Istruzioni dettagliate in **[ANDROID_BUILD.md](ANDROID_BUILD.md)**. Non serve alcun segreto né account Play Store.
@@ -158,13 +158,14 @@ git push -u origin release
 
 | Obiettivo | Strumento | Cosa fare |
 |---|---|---|
-| Compilare e testare ad ogni push | GitHub Actions | Push su `main` → Actions → iOS CI |
+| Compilare e testare iOS solo su richiesta | GitHub Actions | Azioni → iOS CI → Run workflow (`workflow_dispatch`) |
 | Compilare e testare con log mobile-friendly | Codemagic | Add application → workflow `ios-ci` |
 | Pubblicare su TestFlight | Codemagic | Integrazione App Store Connect + workflow `ios-testflight` |
 | Compilare in locale sul Mac | Xcode | Seguire `MAC_BUILD.md` |
 | Compilare e testare Android ad ogni push | GitHub Actions | Push su `main` → Actions → Android CI |
 | Installare l'app Android sul telefono | Artifact Android CI | Scaricare `presenze-pro-android-debug` e aprire `app-debug.apk` (vedi `ANDROID_BUILD.md`) |
-| Compilare Android in locale | Android Studio o Gradle | Aprire `android/` o seguire `ANDROID_BUILD.md` |
+| Compilare Android in locale | Android Studio o Gradle | Aprire `Android/` o seguire `ANDROID_BUILD.md` |
+| Compilare e testare PC Windows | Gradle + JDK 21 | Seguire `PC/PC_BUILD.md` (JAR eseguibile o installer MSI/EXE) |
 
 ---
 

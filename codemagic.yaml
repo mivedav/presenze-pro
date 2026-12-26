@@ -18,6 +18,7 @@ workflows:
       vars:
         XCODE_PROJECT: Presenze.xcodeproj
         XCODE_SCHEME: Presenze
+    working_directory: iOS
     triggering:
       events:
         - push
@@ -111,6 +112,7 @@ workflows:
         XCODE_PROJECT: Presenze.xcodeproj
         XCODE_SCHEME: Presenze
         APP_STORE_APPLE_ID: 0000000000   # sostituire con l'Apple ID numerico dell'app
+    working_directory: iOS
     triggering:
       events:
         - push

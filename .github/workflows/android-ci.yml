@@ -4,12 +4,12 @@ on:
   push:
     branches: [main]
     paths:
-      - "android/**"
+      - "Android/**"
       - ".github/workflows/android-ci.yml"
   pull_request:
     branches: [main]
     paths:
-      - "android/**"
+      - "Android/**"
       - ".github/workflows/android-ci.yml"
   workflow_dispatch:
 
@@ -28,7 +28,7 @@ jobs:
 
     defaults:
       run:
-        working-directory: android
+        working-directory: Android
 
     steps:
       - name: Checkout
@@ -61,7 +61,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: android-test-reports
-          path: android/app/build/reports/tests/
+          path: Android/app/build/reports/tests/
           if-no-files-found: ignore
           retention-days: 14
 
@@ -70,6 +70,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: presenze-pro-android-debug
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: Android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14

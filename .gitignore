@@ -31,14 +31,26 @@ Presenze.xcodeproj/
 *.dSYM
 
 # Android / Gradle
-android/.gradle/
-android/build/
-android/app/build/
-android/.kotlin/
-android/local.properties
-android/.idea/
-android/*.iml
-android/app/*.iml
+Android/.gradle/
+Android/build/
+Android/app/build/
+Android/.kotlin/
+Android/local.properties
+Android/.idea/
+Android/*.iml
+Android/app/*.iml
+
+# PC / Compose Desktop
+PC/.gradle/
+PC/build/
+PC/.kotlin/
+PC/local.properties
+PC/.idea/
+PC/*.iml
+PC/app/*.iml
+PC/dist/
+PC/*.exe
+PC/*.msi
 *.apk
 *.aab
 
