@@ -154,13 +154,18 @@ class ConfigStore(
         const val DATA_DIR_ENV = "PRESENZE_DATA_DIR"
 
         /**
-         * Modalità portabile: i dati stanno in `dati\` accanto al JAR (o nella cartella di lavoro
-         * quando si avvia dai sorgenti). Se quella cartella non è scrivibile (es. installazione in
-         * Program Files) si usa il classico `%APPDATA%\PresenzePro`.
+         * Modalità portabile: con il JAR eseguibile i dati stanno in `dati\` accanto al JAR (o nella
+         * cartella di lavoro quando si avvia dai sorgenti). Se quella cartella non è scrivibile
+         * (es. JAR in Program Files) si usa `%APPDATA%\PresenzePro`.
+         * L'app installata con l'MSI/EXE (layout jpackage con cartelle `app\` e `runtime\`) usa
+         * sempre `%APPDATA%\PresenzePro`, così i dati restano dell'utente anche in Program Files.
          */
-        fun defaultDirectory(): Path {
+        fun defaultDirectory(): Path = directoryFor(currentJar(), Path.of("").toAbsolutePath())
+
+        fun directoryFor(jarPath: Path?, workingDir: Path): Path {
             overrideDirectory()?.let { return it }
-            val portable = portableDirectory()
+            if (jarPath != null && isInstalledLayout(jarPath)) return roamingDirectory()
+            val portable = portableDirectory(jarPath, workingDir)
             if (isUsableDirectory(portable)) return portable
             return roamingDirectory()
         }
@@ -171,6 +176,13 @@ class ConfigStore(
         ): Path {
             val base = jarPath?.toAbsolutePath()?.parent ?: workingDir.toAbsolutePath()
             return base.resolve("dati")
+        }
+
+        /** Riconosce l'installazione nativa creata da jpackage (cartella `app` accanto a `runtime`). */
+        fun isInstalledLayout(jarPath: Path): Boolean {
+            val appDir = jarPath.toAbsolutePath().parent ?: return false
+            if (!appDir.fileName.toString().equals("app", ignoreCase = true)) return false
+            return appDir.parent?.let { Files.isDirectory(it.resolve("runtime")) } == true
         }
 
         private fun overrideDirectory(): Path? =

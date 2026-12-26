@@ -31,6 +31,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.nio.file.Files
+import java.nio.file.Path
 import java.util.zip.ZipInputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -246,6 +247,24 @@ class CoreTests {
             val overrideDir = dir.resolve("cartella-personalizzata")
             System.setProperty(ConfigStore.DATA_DIR_PROPERTY, overrideDir.toString())
             assertEquals(overrideDir, ConfigStore.defaultDirectory())
+
+            System.clearProperty(ConfigStore.DATA_DIR_PROPERTY)
+            val installedJar = dir.resolve("installazione").resolve("app").resolve("app-1.0.4.jar")
+            Files.createDirectories(installedJar.parent)
+            Files.createDirectories(dir.resolve("installazione").resolve("runtime"))
+            assertTrue(ConfigStore.isInstalledLayout(installedJar))
+            assertFalse(ConfigStore.isInstalledLayout(jar))
+            assertEquals(
+                dir.resolve("installazione").resolve("app").resolve("dati"),
+                ConfigStore.portableDirectory(installedJar, dir)
+            )
+            // Con layout installato il default non è la cartella portabile, ma %APPDATA%\PresenzePro
+            val roaming = System.getenv("APPDATA")?.takeIf { it.isNotBlank() }
+                ?.let { Path.of(it).resolve("PresenzePro") }
+                ?: Path.of(System.getProperty("user.home"), "AppData", "Roaming", "PresenzePro")
+            assertEquals(roaming, ConfigStore.directoryFor(installedJar, dir))
+            assertEquals(dir.resolve("app").resolve("dati"), ConfigStore.directoryFor(jar, dir))
+            assertEquals(dir.resolve("dati"), ConfigStore.directoryFor(null, dir))
         } finally {
             if (previous == null) System.clearProperty(ConfigStore.DATA_DIR_PROPERTY)
             else System.setProperty(ConfigStore.DATA_DIR_PROPERTY, previous)

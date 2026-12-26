@@ -119,7 +119,7 @@ La versione **1.0.4** introduce il formato **JSON v3** con esportazione e import
 ## App PC Windows (cartella `PC/`)
 
 - **Stack**: Kotlin + Compose Desktop (Material 3), kotlinx.serialization, JDK 21.
-- **Archivio locale portabile**: `dati\configurazione.json` accanto al JAR (dentro il progetto: `PC\app\build\compose\jars\dati\configurazione.json`), scritto in modo atomico, con backup automatici in `dati\backups\` (ultimi 20). Se la cartella non è scrivibile (es. installazione in `Program Files`) o se impostato `PRESENZE_DATA_DIR`, si usa la cartella indicata o `%APPDATA%\PresenzePro`.
+- **Archivio locale portabile (JAR)**: `dati\configurazione.json` accanto al JAR (dentro il progetto: `PC\app\build\compose\jars\dati\configurazione.json`), scritto in modo atomico, con backup automatici in `dati\backups\` (ultimi 20). L'app installata con **MSI/EXE** usa `%APPDATA%\PresenzePro\configurazione.json` e `%APPDATA%\PresenzePro\backups\`. La cartella dati può essere forzata con `PRESENZE_DATA_DIR` o `-Dpresenze.dataDir=...`.
 - **Schermate**: Dashboard, Iscritti, Abbonamenti, Check-in, Corsi e calendario, Istruttori, Report, Impostazioni (Attività, Sedi, Sale, Piani, Staff, Sincronizza e backup).
 - **Funzioni**: anagrafica e gestione iscritti, vendita/sospensione/riattivazione/annullamento abbonamenti, check-in con ricerca manuale o codice tessera, ingressi singoli, corsi/lezioni/prenotazioni con lista d'attesa, report con PDF/CSV/Excel, registro attività.
 - **Non incluso**: scansione QR con fotocamera (non richiesta su desktop) e import Excel iscritti; il check-in avviene tramite ricerca manuale o codice tessera.
@@ -243,7 +243,8 @@ La cartella `Android/` contiene l'app nativa Android con parità funzionale risp
 La cartella `PC/` contiene l'app desktop nativa per Windows con parità funzionale rispetto ai telefoni (dashboard, iscritti, abbonamenti, check-in, corsi e calendario, istruttori, report, impostazioni, sincronizzazione configurazione), con le differenze indicate sopra (nessuno scanner QR fotocamera, nessun PIN app, export Excel/PDF/CSV senza import Excel).
 
 - **Stack**: Kotlin + Compose Desktop (Material 3), kotlinx.serialization, JUnit 5.
-- **Dati**: `dati\configurazione.json` accanto al JAR + backup automatici in `dati\backups\` (fallback `%APPDATA%\PresenzePro` se non scrivibile).
+- **Dati**: `dati\configurazione.json` accanto al JAR + backup in `dati\backups\` (JAR portabile); `%APPDATA%\PresenzePro\configurazione.json` + `backups\` se installato con MSI/EXE.
+- **Installer Windows**: `PC\dist\Presenze Pro 1.0.4 Setup.msi` (generato localmente, escluso da Git) installabile su qualsiasi PC Windows 10/11 a 64 bit senza installare Java.
 - **Compilazione e distribuzione**: **[PC/PC_BUILD.md](PC/PC_BUILD.md)**.
 
 ---
@@ -313,4 +314,4 @@ Coprono: codec JSON v3/v2/v1, `includedSections`, export/import selettivo, rifer
 - L'app PC non include il blocco con PIN né l'import Excel iscritti; l'export Excel/PDF/CSV è disponibile da **Report**.
 - L'app non gestisce corrispettivi elettronici né sincronizzazione multi-dispositivo in tempo reale: la sincronizzazione avviene offline tramite file JSON v3 (selettivo) con anteprima, validazione e backup.
 - Il progetto iOS è stato aggiornato e revisionato nei sorgenti senza compilatore Swift locale: in `iOS/MAC_BUILD.md` è descritto il ciclo rapido di correzione in caso di errori di compilazione alla prima build su Mac.
-- L'installer MSI/EXE del PC richiede un JDK 21 con `jpackage` (e WiX per l'MSI); in alternativa è disponibile il JAR eseguibile (`PC/PC_BUILD.md`).
+- L'installer MSI/EXE del PC viene generato con `packageMsi`/`packageExe` usando un JDK 21 con `jpackage` (e WiX per l'MSI); in alternativa è disponibile il JAR eseguibile (`PC/PC_BUILD.md`). L'MSI non è firmato digitalmente: al primo avvio su un altro PC Windows può mostrare l'avviso SmartScreen.

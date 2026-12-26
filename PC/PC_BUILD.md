@@ -5,9 +5,10 @@
 L'app funziona **completamente offline**: non richiede account, server o connessione a Internet.
 
 - **Stack**: Kotlin + JetBrains Compose Desktop (Material 3), kotlinx.serialization.
-- **Archivio locale (modalità portabile)**: `dati\configurazione.json` accanto al JAR, dentro il progetto (scrittura atomica). Avviando il JAR del progetto: `PC\app\build\compose\jars\dati\configurazione.json`.
-- **Backup automatici**: `dati\backups\` accanto al JAR (ultimi 20, creati prima di importazioni, ripristini, demo e azzeramento).
-- **Fallback**: se la cartella accanto al JAR non è scrivibile (ad esempio un'installazione in `Program Files`), l'app usa `%APPDATA%\PresenzePro`. La cartella dati può essere forzata con la variabile d'ambiente `PRESENZE_DATA_DIR` o la proprietà Java `-Dpresenze.dataDir=...`.
+- **Archivio locale (JAR portabile)**: `dati\configurazione.json` accanto al JAR, dentro il progetto (scrittura atomica). Avviando il JAR del progetto: `PC\app\build\compose\jars\dati\configurazione.json`.
+- **Archivio locale (MSI/EXE installato)**: `%APPDATA%\PresenzePro\configurazione.json`.
+- **Backup automatici**: `dati\backups\` (portabile) o `%APPDATA%\PresenzePro\backups\` (installato), ultimi 20, creati prima di importazioni, ripristini, demo e azzeramento.
+- **Fallback**: se la cartella accanto al JAR non è scrivibile, l'app usa `%APPDATA%\PresenzePro`. La cartella dati può essere forzata con la variabile d'ambiente `PRESENZE_DATA_DIR` o la proprietà Java `-Dpresenze.dataDir=...`.
 - **Scansione QR**: non inclusa nel PC; il check-in si effettua con ricerca manuale o codice tessera.
 - **Versione**: 1.0.4 (JSON configurazione v3).
 
@@ -86,9 +87,24 @@ oppure i singoli target:
 .\gradlew.bat :app:packageExe --console=plain --no-daemon
 ```
 
-Gli installer vengono creati in `PC\app\build\compose\binaries\main\`. Per l'MSI installare **WiX Toolset 3** e aggiungerlo al `PATH`.
+Gli installer vengono creati in `PC\app\build\compose\binaries\main\`. Per l'MSI installare **WiX Toolset 3** e aggiungerlo al `PATH` (il plugin Compose Desktop può anche scaricarlo automaticamente).
 
 Se il JDK in uso non include `jpackage` (ad esempio alcune versioni del JBR), usare il JAR eseguibile della sezione 4 oppure installare Temurin 21 e impostare `JAVA_HOME` su quello.
+
+### Installer MSI già pronto e installazione su un altro PC
+
+L'installer MSI generato si trova in `PC\dist\Presenze Pro 1.0.4 Setup.msi` (circa 59 MB; la cartella `PC\dist\` è esclusa da Git).
+
+Per installare su un altro PC Windows 10/11 a 64 bit:
+
+1. copiare **`Presenze Pro 1.0.4 Setup.msi`** sul nuovo PC (chiavetta USB, OneDrive/Google Drive, rete locale, ecc.);
+2. fare doppio clic sul file e seguire la procedura di installazione (Windows può chiedere la conferma amministratore; se compare l'avviso SmartScreen di Windows perché l'installer non è firmato: **Ulteriori informazioni → Esegui comunque**);
+3. al termine avviare **Presenze Pro** dal menu Start o dal collegamento sul Desktop. L'app include il proprio runtime Java: **non serve installare Java** sul nuovo PC.
+
+L'app installata con MSI/EXE salva i dati in `%APPDATA%\PresenzePro\` (`configurazione.json` e `backups\`), mentre il JAR eseguibile in modalità portabile li salva in `dati\` accanto al JAR. Per trasferire i dati da un PC all'altro:
+
+- **Metodo consigliato**: sul vecchio PC aprire **Impostazioni → Sincronizza e backup → Esporta configurazione…**, selezionare tutte le sezioni e salvare il file JSON; sul nuovo PC importarlo da **Impostazioni → Sincronizza e backup → Importa configurazione…** (o dalla schermata iniziale).
+- **Copia diretta** (a app chiusa): copiare `configurazione.json` da `PC\app\build\compose\jars\dati\` (o dalla vecchia cartella `dati\`) a `%APPDATA%\PresenzePro\configurazione.json` sul nuovo PC; i backup si possono copiare in `%APPDATA%\PresenzePro\backups\`.
 
 ---
 
@@ -120,7 +136,7 @@ Il formato è lo stesso delle app iOS/Android 1.0.4+:
 In **Impostazioni → Sincronizza e backup** trovi:
 
 - elenco dei **backup automatici** con pulsante **Ripristina** (ripristino con anteprima e nuovo backup);
-- **Apri cartella dati** (`dati\` accanto al JAR) e **Apri cartella backup** (`dati\backups\`);
+- **Apri cartella dati** e **Apri cartella backup** (nella versione portabile: `dati\` e `dati\backups\` accanto al JAR; nella versione installata con MSI/EXE: `%APPDATA%\PresenzePro` e `%APPDATA%\PresenzePro\backups`);
 - **Carica dati dimostrativi** e **Azzera tutti i dati** (entrambi con backup automatico);
 - **Registro attività** con le ultime operazioni.
 

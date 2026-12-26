@@ -38,6 +38,7 @@ compose.desktop {
             description = "Presenze Pro - gestione presenze, abbonamenti, ingressi e corsi"
             vendor = "Presenze Pro"
             windows {
+                iconFile.set(project.file("../presenze-pro.ico"))
                 menuGroup = "Presenze Pro"
                 shortcut = true
                 dirChooser = true
