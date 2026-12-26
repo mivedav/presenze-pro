@@ -150,8 +150,50 @@ class ConfigStore(
 
     companion object {
         private val BACKUP_STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
+        const val DATA_DIR_PROPERTY = "presenze.dataDir"
+        const val DATA_DIR_ENV = "PRESENZE_DATA_DIR"
 
+        /**
+         * Modalità portabile: i dati stanno in `dati\` accanto al JAR (o nella cartella di lavoro
+         * quando si avvia dai sorgenti). Se quella cartella non è scrivibile (es. installazione in
+         * Program Files) si usa il classico `%APPDATA%\PresenzePro`.
+         */
         fun defaultDirectory(): Path {
+            overrideDirectory()?.let { return it }
+            val portable = portableDirectory()
+            if (isUsableDirectory(portable)) return portable
+            return roamingDirectory()
+        }
+
+        fun portableDirectory(
+            jarPath: Path? = currentJar(),
+            workingDir: Path = Path.of("").toAbsolutePath()
+        ): Path {
+            val base = jarPath?.toAbsolutePath()?.parent ?: workingDir.toAbsolutePath()
+            return base.resolve("dati")
+        }
+
+        private fun overrideDirectory(): Path? =
+            System.getProperty(DATA_DIR_PROPERTY)?.takeIf { it.isNotBlank() }?.let { Path.of(it) }
+                ?: System.getenv(DATA_DIR_ENV)?.takeIf { it.isNotBlank() }?.let { Path.of(it) }
+
+        private fun isUsableDirectory(directory: Path): Boolean {
+            var probe: Path? = directory.toAbsolutePath()
+            while (probe != null && !Files.exists(probe)) probe = probe.parent
+            return probe != null && Files.isDirectory(probe) && Files.isWritable(probe)
+        }
+
+        private fun currentJar(): Path? = try {
+            val location = ConfigStore::class.java.protectionDomain?.codeSource?.location
+            val path = location?.toURI()?.let { Path.of(it) }
+            if (path != null && Files.isRegularFile(path) &&
+                path.fileName.toString().endsWith(".jar", ignoreCase = true)
+            ) path else null
+        } catch (_: Exception) {
+            null
+        }
+
+        private fun roamingDirectory(): Path {
             val appData = System.getenv("APPDATA")
             val base = if (!appData.isNullOrBlank()) {
                 Path.of(appData)

@@ -224,6 +224,36 @@ class CoreTests {
     }
 
     @Test
+    fun portableDataDirectoryIsBesideJarAndCanBeOverridden() {
+        val dir = Files.createTempDirectory("presenze-portable-test")
+        val previous = System.getProperty(ConfigStore.DATA_DIR_PROPERTY)
+        try {
+            val jar = dir.resolve("app").resolve("Presenze Pro-windows-x64-1.0.4.jar")
+            assertEquals(
+                dir.resolve("app").resolve("dati"),
+                ConfigStore.portableDirectory(jar, dir)
+            )
+            assertEquals(dir.resolve("dati"), ConfigStore.portableDirectory(null, dir))
+
+            val store = ConfigStore(ConfigStore.portableDirectory(jar, dir))
+            store.save(baseData())
+            assertTrue(Files.exists(dir.resolve("app").resolve("dati").resolve("configurazione.json")))
+            assertEquals(
+                dir.resolve("app").resolve("dati").resolve("backups"),
+                store.backupDirectory
+            )
+
+            val overrideDir = dir.resolve("cartella-personalizzata")
+            System.setProperty(ConfigStore.DATA_DIR_PROPERTY, overrideDir.toString())
+            assertEquals(overrideDir, ConfigStore.defaultDirectory())
+        } finally {
+            if (previous == null) System.clearProperty(ConfigStore.DATA_DIR_PROPERTY)
+            else System.setProperty(ConfigStore.DATA_DIR_PROPERTY, previous)
+            dir.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
     fun storePersistsAtomicallyAndCreatesBackupBeforeImport() {
         val dir = Files.createTempDirectory("presenze-pc-test")
         try {

@@ -5,8 +5,9 @@
 L'app funziona **completamente offline**: non richiede account, server o connessione a Internet.
 
 - **Stack**: Kotlin + JetBrains Compose Desktop (Material 3), kotlinx.serialization.
-- **Archivio locale**: `%APPDATA%\PresenzePro\configurazione.json` (scrittura atomica).
-- **Backup automatici**: `%APPDATA%\PresenzePro\backups\` (ultimi 20, creati prima di importazioni, ripristini, demo e azzeramento).
+- **Archivio locale (modalità portabile)**: `dati\configurazione.json` accanto al JAR, dentro il progetto (scrittura atomica). Avviando il JAR del progetto: `PC\app\build\compose\jars\dati\configurazione.json`.
+- **Backup automatici**: `dati\backups\` accanto al JAR (ultimi 20, creati prima di importazioni, ripristini, demo e azzeramento).
+- **Fallback**: se la cartella accanto al JAR non è scrivibile (ad esempio un'installazione in `Program Files`), l'app usa `%APPDATA%\PresenzePro`. La cartella dati può essere forzata con la variabile d'ambiente `PRESENZE_DATA_DIR` o la proprietà Java `-Dpresenze.dataDir=...`.
 - **Scansione QR**: non inclusa nel PC; il check-in si effettua con ricerca manuale o codice tessera.
 - **Versione**: 1.0.4 (JSON configurazione v3).
 
@@ -48,7 +49,7 @@ Si apre la finestra **Presenze Pro 1.0.4**. Al primo avvio si può:
 .\gradlew.bat :app:test --console=plain --no-daemon
 ```
 
-I test del core (JUnit 5, 20 casi) verificano: codec JSON v3/v2/v1, export/import selettivo con sezioni non incluse invariate, validazione dei riferimenti combinati, calcolo dipendenze, diff di importazione, servizi di dominio (check-in, abbonamenti, corsi), esportatori PDF/CSV/XLSX, archivio atomico e backup.
+I test del core (JUnit 5, 21 casi) verificano: codec JSON v3/v2/v1, export/import selettivo con sezioni non incluse invariate, validazione dei riferimenti combinati, calcolo dipendenze, diff di importazione, servizi di dominio (check-in, abbonamenti, corsi), esportatori PDF/CSV/XLSX, archivio atomico e backup, risoluzione della cartella portabile `dati\` accanto al JAR e override della cartella dati.
 
 ---
 
@@ -66,7 +67,7 @@ Avvio:
 java -jar ".\app\build\compose\jars\Presenze Pro-windows-x64-1.0.4.jar"
 ```
 
-Si può copiare il JAR dove si preferisce e creare un collegamento sul desktop. L'archivio dati resta in `%APPDATA%\PresenzePro\`.
+Si può copiare il JAR dove si preferisce e creare un collegamento sul desktop. In modalità portabile l'archivio dati viene creato in `dati\` **accanto al JAR**: con il JAR del progetto si trova in `PC\app\build\compose\jars\dati\configurazione.json`, con i backup in `PC\app\build\compose\jars\dati\backups\`. Se il JAR viene copiato in un'altra cartella, la cartella `dati\` viene creata lì. La cartella `dati\` è esclusa da Git tramite `.gitignore`.
 
 ---
 
@@ -119,7 +120,7 @@ Il formato è lo stesso delle app iOS/Android 1.0.4+:
 In **Impostazioni → Sincronizza e backup** trovi:
 
 - elenco dei **backup automatici** con pulsante **Ripristina** (ripristino con anteprima e nuovo backup);
-- **Apri cartella dati** (`%APPDATA%\PresenzePro`) e **Apri cartella backup** (`%APPDATA%\PresenzePro\backups`);
+- **Apri cartella dati** (`dati\` accanto al JAR) e **Apri cartella backup** (`dati\backups\`);
 - **Carica dati dimostrativi** e **Azzera tutti i dati** (entrambi con backup automatico);
 - **Registro attività** con le ultime operazioni.
 

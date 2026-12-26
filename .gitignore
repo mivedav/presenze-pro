@@ -41,6 +41,7 @@ Android/*.iml
 Android/app/*.iml
 
 # PC / Compose Desktop
+dati/
 PC/.gradle/
 PC/build/
 PC/.kotlin/

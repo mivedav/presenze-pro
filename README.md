@@ -110,7 +110,7 @@ La versione **1.0.4** introduce il formato **JSON v3** con esportazione e import
 **Sincronizzazione con il PC**
 1. **Telefono → PC**: esporta dal telefono le sezioni desiderate, trasferisci il file JSON sul PC e importalo da **Impostazioni → Sincronizza e backup → Importa configurazione…** (o dal primo avvio del PC). Controlla anteprima/differenze e conferma: prima dell'importazione il PC crea automaticamente un backup.
 2. **PC → Telefono**: esporta dal PC le sezioni desiderate, trasferisci il file sul telefono e importalo da **Altro → Impostazioni → Configurazione e dati → Importa configurazione** (o dall'onboarding). Le sezioni non incluse restano invariate.
-3. Sul PC i backup automatici (ultimi 20) sono ripristinabili da **Sincronizza e backup**; l'archivio locale è in `%APPDATA%\PresenzePro\configurazione.json`.
+3. Sul PC i backup automatici (ultimi 20) sono ripristinabili da **Sincronizza e backup**; in modalità portabile l'archivio locale è in `dati\configurazione.json` accanto al JAR (con il JAR del progetto: `PC\app\build\compose\jars\dati\configurazione.json`).
 
 > I file selettivi v3 richiedono Presenze Pro **1.0.4 o successivo** sui telefoni; i file v1/v2 restano compatibili. L'app PC supporta il formato v3 fin dalla prima versione.
 
@@ -119,7 +119,7 @@ La versione **1.0.4** introduce il formato **JSON v3** con esportazione e import
 ## App PC Windows (cartella `PC/`)
 
 - **Stack**: Kotlin + Compose Desktop (Material 3), kotlinx.serialization, JDK 21.
-- **Archivio locale nativo**: `%APPDATA%\PresenzePro\configurazione.json`, scritto in modo atomico, con backup automatici in `%APPDATA%\PresenzePro\backups\` (ultimi 20).
+- **Archivio locale portabile**: `dati\configurazione.json` accanto al JAR (dentro il progetto: `PC\app\build\compose\jars\dati\configurazione.json`), scritto in modo atomico, con backup automatici in `dati\backups\` (ultimi 20). Se la cartella non è scrivibile (es. installazione in `Program Files`) o se impostato `PRESENZE_DATA_DIR`, si usa la cartella indicata o `%APPDATA%\PresenzePro`.
 - **Schermate**: Dashboard, Iscritti, Abbonamenti, Check-in, Corsi e calendario, Istruttori, Report, Impostazioni (Attività, Sedi, Sale, Piani, Staff, Sincronizza e backup).
 - **Funzioni**: anagrafica e gestione iscritti, vendita/sospensione/riattivazione/annullamento abbonamenti, check-in con ricerca manuale o codice tessera, ingressi singoli, corsi/lezioni/prenotazioni con lista d'attesa, report con PDF/CSV/Excel, registro attività.
 - **Non incluso**: scansione QR con fotocamera (non richiesta su desktop) e import Excel iscritti; il check-in avviene tramite ricerca manuale o codice tessera.
@@ -183,7 +183,7 @@ Presenze/
             │   ├── Main.kt     # Finestra, primo avvio, navigazione
             │   ├── core/       # Models, Backup JSON v3, ConfigStore, Services, Exporters
             │   └── ui/         # Dashboard, Iscritti, Abbonamenti, Check-in, Corsi, Istruttori, Report, Impostazioni, ConfigSync
-            └── test/kotlin/com/presenzepro/pc/CoreTests.kt  # 20 test JUnit 5
+            └── test/kotlin/com/presenzepro/pc/CoreTests.kt  # 21 test JUnit 5
 ```
 
 ---
@@ -217,7 +217,7 @@ Per ripartire da zero: **Altro → Impostazioni → Azzera tutti i dati** su mob
 
 ## Dati, privacy e backup
 
-- Su iOS i dati sono salvati in un database **SwiftData locale**; su Android in **Room**; su PC in un file JSON locale `%APPDATA%\PresenzePro\configurazione.json` con scrittura atomica.
+- Su iOS i dati sono salvati in un database **SwiftData locale**; su Android in **Room**; su PC in un file JSON locale portabile `dati\configurazione.json` accanto al JAR (con fallback in `%APPDATA%\PresenzePro` se la cartella non è scrivibile) con scrittura atomica.
 - Il PIN non è mai salvato in chiaro: su iOS è memorizzato solo l'hash SHA-256 nel **Portachiavi**; su Android l'hash cifrato con chiave nel **Keystore**.
 - Non vengono effettuate richieste di rete.
 - La **configurazione JSON v3** include solo le sezioni scelte (intero database e/o preferenze portabili: nome attività, operatore, preavviso scadenza, soglia crediti bassi, blocco ingressi duplicati, sede selezionata). Si esporta/importa da **Impostazioni → Configurazione e dati** oppure dall'onboarding su mobile, e da **Impostazioni → Sincronizza e backup** su PC. Prima dell'importazione viene mostrato un riepilogo (e su PC le differenze per sezione); l'operazione è atomica e su PC viene creato sempre un backup automatico. PIN, blocco app, biometria, permesso notifiche e dati dimostrativi non vengono trasferiti.
@@ -243,7 +243,7 @@ La cartella `Android/` contiene l'app nativa Android con parità funzionale risp
 La cartella `PC/` contiene l'app desktop nativa per Windows con parità funzionale rispetto ai telefoni (dashboard, iscritti, abbonamenti, check-in, corsi e calendario, istruttori, report, impostazioni, sincronizzazione configurazione), con le differenze indicate sopra (nessuno scanner QR fotocamera, nessun PIN app, export Excel/PDF/CSV senza import Excel).
 
 - **Stack**: Kotlin + Compose Desktop (Material 3), kotlinx.serialization, JUnit 5.
-- **Dati**: `%APPDATA%\PresenzePro\configurazione.json` + backup automatici in `backups\`.
+- **Dati**: `dati\configurazione.json` accanto al JAR + backup automatici in `dati\backups\` (fallback `%APPDATA%\PresenzePro` se non scrivibile).
 - **Compilazione e distribuzione**: **[PC/PC_BUILD.md](PC/PC_BUILD.md)**.
 
 ---
@@ -294,7 +294,7 @@ xcodebuild test -project Presenze.xcodeproj -scheme Presenze \
 
 ### PC
 
-I test del core PC sono **20** (JUnit 5 + kotlin-test), con database/archivio temporaneo:
+I test del core PC sono **21** (JUnit 5 + kotlin-test), con database/archivio temporaneo:
 
 ```powershell
 cd PC
@@ -302,7 +302,7 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 .\gradlew.bat :app:test --console=plain --no-daemon
 ```
 
-Coprono: codec JSON v3/v2/v1, `includedSections`, export/import selettivo, riferimenti combinati, dipendenze tra sezioni, diff per sezione, servizi check-in/abbonamenti/corsi, esportatori PDF/CSV/XLSX, `ConfigStore` atomico con backup e ripristino.
+Coprono: codec JSON v3/v2/v1, `includedSections`, export/import selettivo, riferimenti combinati, dipendenze tra sezioni, diff per sezione, servizi check-in/abbonamenti/corsi, esportatori PDF/CSV/XLSX, `ConfigStore` atomico con backup e ripristino, cartella portabile `dati\` accanto al JAR e override della cartella dati.
 
 ---
 

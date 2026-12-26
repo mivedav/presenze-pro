@@ -104,7 +104,7 @@ private fun AppShell(controller: AppController) {
                     fontSize = 10.sp, color = Palette.TextSecondary
                 )
                 Spacer(Modifier.height(4.dp))
-                Text("Offline • %APPDATA%\\PresenzePro", fontSize = 9.sp, color = Palette.TextSecondary)
+                Text("Offline • ${controller.store.directory}", fontSize = 8.5.sp, color = Palette.TextSecondary)
             }
         }
         // Contenuto
